@@ -1,8 +1,8 @@
 /* VOICE AGENT 20 — offline app shell.
    정적 자산은 캐시 우선, 화면(index.html)은 네트워크 우선으로 받아
    업데이트와 오프라인 실행을 동시에 만족시킵니다. */
-var VERSION = "2.3.0";
-var CACHE = "voice-agent-23-v" + VERSION;
+var VERSION = "2.4.0";
+var CACHE = "voice-agent-24-v" + VERSION;
 var PRECACHE = [
   "./",
   "./index.html",

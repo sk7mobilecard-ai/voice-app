@@ -1264,11 +1264,249 @@ body[data-csmax="1"]{overflow:hidden}
   .cs-max-btn{font-size:10.5px;padding:7px 9px}
 }
 
+/* ============================================================
+   🧠 LLM VIEW (v2.4) — 답변·대화 창 + ⛶ 큰 창
+   자막 모니터(답변) · 에이전트 타임라인 · MCP 추천 · 입력 콘솔을
+   코드 스튜디오와 똑같은 버튼·똑같은 경험으로 크게 연다.
+   ============================================================ */
+.llm-head{
+  position:relative;z-index:3;display:flex;align-items:center;gap:8px;min-width:0;
+  margin:8px 18px 0;padding:7px 10px;border-radius:13px;
+  border:1px solid rgba(46,230,255,.26);
+  background:linear-gradient(120deg,rgba(46,230,255,.1),rgba(123,92,255,.08) 62%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.llm-tag{
+  display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#9df0ff;
+  padding:3px 7px;border-radius:7px;border:1px solid rgba(46,230,255,.4);background:rgba(46,230,255,.1);
+}
+.llm-sub{
+  flex:1 1 auto;min-width:0;font-size:10.5px;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.llm-sub b{color:#dbe7ff;font-weight:600}
+.llm-state{
+  flex:0 0 auto;margin-left:auto;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--dim-2);
+  padding:2px 7px;border-radius:6px;border:1px solid var(--line);white-space:nowrap;
+}
+body[data-state="thinking"] .llm-state{color:#e6dcff;border-color:rgba(123,92,255,.5);background:rgba(123,92,255,.14)}
+body[data-state="speaking"] .llm-state{color:#ffd9de;border-color:rgba(255,77,94,.5);background:rgba(255,77,94,.14)}
+body[data-state="listening"] .llm-state{color:#c7f9ff;border-color:rgba(46,230,255,.5);background:rgba(46,230,255,.14)}
+.llm-head .cs-max-btn{flex:0 0 auto}
+
+/* 큰 창으로 옮겨 간 원래 자리(빈 자국) — 보이지 않게 자리만 지킨다 */
+.lv-home{display:none}
+
+/* ---------- 큰 창 뒤 딤 ---------- */
+.lv-back{
+  position:fixed;inset:0;z-index:86;background:rgba(3,5,10,.78);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.lv-back[hidden]{display:none}
+body[data-lvmax="1"]{overflow:hidden}
+/* 큰 창이 열려 있으면 토스트는 답변 글을 가리지 않게 콘솔 위로 내린다 */
+body[data-lvmax="1"] .toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* ---------- 큰 창 본체 (모바일 = 전체 화면) ---------- */
+.llm-max{
+  position:fixed;inset:0;z-index:87;display:none;flex-direction:column;
+  width:100vw;height:100vh;height:100dvh;overflow:hidden;
+  background:linear-gradient(160deg,#0b1220,#070a12 58%,#05070c);
+  color:var(--txt);
+}
+.llm-max[data-open="1"]{display:flex;animation:lvIn .24s ease both}
+@keyframes lvIn{from{opacity:0}to{opacity:1}}
+@media (min-width:760px){
+  .llm-max[data-open="1"]{
+    inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(1440px,95vw);height:min(960px,90vh);
+    border-radius:22px;border:1px solid rgba(46,230,255,.34);
+    box-shadow:0 0 0 1px rgba(46,230,255,.16),0 50px 130px -50px #000;
+    animation:lvInD .26s cubic-bezier(.3,1.2,.5,1) both;
+  }
+}
+@keyframes lvInD{
+  from{opacity:0;transform:translate(-50%,-48%) scale(.985)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+
+/* 머리줄 */
+.lv-head{
+  display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0;
+  padding:11px 16px;border-bottom:1px solid rgba(150,180,255,.1);
+  background:linear-gradient(120deg,rgba(46,230,255,.1),rgba(123,92,255,.08) 62%,transparent);
+}
+.lv-head .llm-sub{font-size:11px}
+.lv-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;margin-left:auto}
+
+/* 본문 */
+.lv-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px;padding:12px 14px 8px;overflow:auto}
+.lv-main{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0}
+.lv-side{display:flex;flex-direction:column;gap:10px;min-height:0}
+
+/* 캐릭터 — 아바타 · 이름 · 모드 */
+.lv-hero{
+  display:flex;align-items:center;gap:12px;flex:0 0 auto;min-width:0;
+  padding:10px 12px;border-radius:16px;border:1px solid rgba(255,255,255,.09);
+  background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+}
+.lv-avatar{
+  position:relative;width:62px;height:62px;flex:0 0 auto;border-radius:50%;overflow:hidden;
+  display:grid;place-items:center;background:#0a0d16;border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 0 0 1px rgba(46,230,255,.18),0 0 30px -12px var(--acc);
+  transition:box-shadow .3s;
+}
+.lv-avatar svg,.lv-avatar img{width:100%;height:100%;display:block}
+.lv-avatar img{object-fit:cover;object-position:center 22%}
+body[data-state="listening"] .lv-avatar{box-shadow:0 0 0 1px rgba(46,230,255,.6),0 0 34px -8px rgba(46,230,255,.7)}
+body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3),0 0 40px -8px var(--acc)}
+.lv-who{min-width:0;flex:1 1 auto}
+.lv-name{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
+.lv-name b{font-size:clamp(20px,2.2vw,27px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.lv-name small{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.14em;color:var(--dim-2)}
+.lv-role{font-size:12.5px;color:var(--dim);margin-top:3px}
+.lv-mode{
+  margin-left:auto;flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+  padding:7px 11px;border-radius:10px;color:#03121a;
+  background:linear-gradient(135deg,#cbb8ff,#7b5cff 60%,#2ee6ff);
+  box-shadow:0 8px 20px -12px rgba(123,92,255,.9);
+}
+.lv-mode[data-mode="chat"]{background:linear-gradient(135deg,#8df3ff,#3cb9ff 62%,#7b5cff)}
+.lv-mode[data-mode="agent"]{background:linear-gradient(135deg,#ffe7a8,#ffc247)}
+.lv-mode:active{transform:scale(.97)}
+
+/* 답변 (무대의 자막 모니터가 그대로 들어온다) */
+.lv-answer{flex:0 0 auto;min-height:0;display:flex}
+.llm-max .monitor{
+  margin:0;flex:1 1 auto;min-height:120px;max-height:min(44vh,360px);
+  overflow:auto;border-radius:16px;
+}
+.llm-max #monitorText{font-size:clamp(19px,1.6vw,29px);line-height:1.66}
+.llm-max .mon-label,.llm-max .mon-meta{font-size:10px}
+
+/* 이전 대화 스레드 */
+.lv-thread-wrap{
+  display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;
+  padding:10px 12px;border-radius:16px;border:1px solid rgba(150,180,255,.13);
+  background:rgba(255,255,255,.022);
+}
+.lv-thread-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;
+  font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--dim-2);
+}
+.lv-thread{
+  flex:1 1 auto;min-height:110px;overflow:auto;display:flex;flex-direction:column;gap:8px;
+  padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(150,180,255,.2) transparent;
+}
+.lv-thread::-webkit-scrollbar{width:6px}
+.lv-thread::-webkit-scrollbar-thumb{background:rgba(150,180,255,.24);border-radius:9px}
+.lv-thread .log-item{padding:11px 13px;border-radius:13px}
+.lv-thread .log-top{font-size:9.5px}
+.lv-thread .log-text{font-size:14.5px;line-height:1.62}
+.lv-thread .mini-btn{font-size:11px;padding:5px 10px}
+.lv-thread-empty{margin:auto;text-align:center;color:var(--dim-2);font-size:12.5px;line-height:1.75;padding:18px}
+.lv-thread-empty b{display:block;color:var(--dim);font-size:13px;margin-bottom:6px}
+
+/* 에이전트 · MCP 자리 */
+.lv-slot{display:flex;flex-direction:column;min-height:0;flex:0 0 auto}
+.llm-max .agent{margin:0;flex:0 0 auto;border-radius:14px}
+.llm-max .agent-head{padding:9px 11px}
+.llm-max .agent-body{max-height:min(300px,34vh)}
+.llm-max .ag-idle b{font-size:11.5px}
+.llm-max .ag-idle small{font-size:10.5px}
+.llm-max .mcp-bar{margin:0;flex:0 0 auto}
+.llm-max .mcp-recs{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;overflow:visible;padding-bottom:0}
+
+/* 입력 콘솔 — 큰 창 아래에 붙어 있다 */
+.lv-console{flex:0 0 auto;padding:8px 14px 12px}
+.lv-console .console{border-radius:16px;padding:10px 12px}
+@media (min-width:860px){
+  .lv-console .input-row{grid-template-columns:52px 38px minmax(0,1fr) 52px;gap:10px}
+  .lv-console .mic-btn{width:52px;height:52px;border-radius:16px}
+  .lv-console .hf-btn{width:38px;height:52px;border-radius:14px}
+  .lv-console .send-btn{width:52px;height:52px;border-radius:16px}
+  .lv-console #input{min-height:52px;font-size:15.5px;padding:14px 16px}
+}
+
+/* 넓은 화면 = 답변·대화 | 에이전트·MCP 2단 */
+@media (min-width:1000px){
+  .llm-max[data-open="1"] .lv-body{
+    display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.9fr);
+    grid-template-rows:minmax(0,1fr);gap:12px;overflow:hidden;padding:12px 16px 0;
+  }
+  .llm-max[data-open="1"] .lv-main{overflow:hidden}
+  .llm-max[data-open="1"] .lv-side{overflow:auto;padding-right:2px}
+}
+
+/* 폰 = 한 줄로 쌓고 본문만 스크롤, 콘솔은 아래 고정 */
+@media (max-width:999px){
+  .llm-max[data-open="1"] .lv-body{display:flex;flex-direction:column;overflow-y:auto;padding:10px 11px 8px}
+  .llm-max[data-open="1"] .lv-main{flex:0 0 auto;min-height:0}
+  .llm-max[data-open="1"] .lv-side{flex:0 0 auto;min-height:0}
+  .llm-max[data-open="1"] .lv-thread-wrap{flex:0 0 auto}
+  .llm-max[data-open="1"] .lv-thread{min-height:120px;max-height:38vh}
+  .llm-max[data-open="1"] .monitor{max-height:none}
+}
+@media (max-width:759px){
+  .lv-head{padding:calc(9px + env(safe-area-inset-top)) 12px 9px}
+  .lv-head .llm-sub{display:none}
+  .lv-console{padding:8px 11px calc(10px + env(safe-area-inset-bottom))}
+  .lv-avatar{width:52px;height:52px}
+  .llm-max #monitorText{font-size:clamp(17.5px,4.4vw,21px);line-height:1.62}
+  .llm-max .monitor{min-height:96px;padding:12px 14px 14px}
+  .llm-max .lv-thread .log-text{font-size:14px}
+  .lv-mode{font-size:10.5px;padding:6px 9px}
+  .llm-max .agent-body{max-height:min(220px,30vh)}
+}
+@media (max-width:560px){
+  .llm-head{margin:6px 12px 0;padding:6px 9px;gap:6px;border-radius:11px}
+  .llm-head .llm-sub{display:none}
+  .llm-head .llm-tag{font-size:8px;letter-spacing:.1em;padding:3px 5px}
+  .llm-head .llm-state{font-size:8px;padding:2px 5px}
+  .llm-head .cs-max-btn{font-size:10.5px;padding:6px 9px}
+}
+
 </style>
 </head>
-<body data-state="idle" data-pwa="1" data-ver="2.3">
+<body data-state="idle" data-pwa="1" data-ver="2.4">
 <noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;text-align:center;background:#05060b;color:#e9eefc;font-family:sans-serif;line-height:1.7">이 보이스 스튜디오는 자바스크립트가 필요합니다.<br>브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</div></noscript>
 <div class="cs-back" id="csBack" hidden aria-hidden="true"></div>
+<div class="lv-back" id="lvBack" hidden aria-hidden="true"></div>
+<section class="llm-max" id="llmMaxWin" data-open="0" aria-hidden="true" aria-label="LLM 큰 창 — 답변과 대화">
+  <div class="lv-head">
+    <span class="llm-tag"><span aria-hidden="true">🧠</span> LLM VIEW</span>
+    <span class="llm-sub" id="lvHeadSub">답변 · 에이전트 · MCP 추천 · 이전 대화</span>
+    <span class="llm-state" id="lvHeadState">대기</span>
+    <div class="lv-actions">
+      <button class="cs-max-btn" id="lvShrink" type="button" title="원래 화면으로 돌아가기 (ESC)" aria-label="큰 창 닫기">
+        <span class="ico" aria-hidden="true">⤢</span><span id="lvShrinkLabel">축소</span>
+      </button>
+    </div>
+  </div>
+  <div class="lv-body">
+    <div class="lv-main">
+      <div class="lv-hero">
+        <div class="lv-avatar" id="lvAvatar" aria-hidden="true"></div>
+        <div class="lv-who">
+          <div class="lv-name"><b id="lvName">민준</b><small id="lvTag">NEWSROOM / 88.1</small></div>
+          <div class="lv-role" id="lvRole">차분한 아나운서</div>
+        </div>
+        <button class="lv-mode" id="lvModeBtn" type="button" data-mode="auto" title="누를 때마다 모드가 바뀝니다 (자동 → LLM 대화 → 에이전트)">자동 판단</button>
+      </div>
+      <div class="lv-answer" id="lvAnswerSlot"></div>
+      <div class="lv-thread-wrap">
+        <div class="lv-thread-head"><span>이전 대화</span><span id="lvThreadCount">0</span></div>
+        <div class="lv-thread" id="lvThread" role="log" aria-label="이전 대화 기록"></div>
+      </div>
+    </div>
+    <div class="lv-side">
+      <div class="lv-slot" id="lvAgentSlot"></div>
+      <div class="lv-slot" id="lvMcpSlot"></div>
+    </div>
+  </div>
+  <div class="lv-console" id="lvConsoleSlot"></div>
+</section>
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -1340,6 +1578,15 @@ body[data-csmax="1"]{overflow:hidden}
           <div class="wave-box"><canvas id="waveCanvas"></canvas><div class="wave-time">LV <b id="waveLevel">−∞ dB</b></div></div>
           <div class="orb-wrap"><div class="orb-halo"></div><div class="orb-ring"></div><div class="orb-ring r2"></div><div id="orbArt"></div></div>
           <div class="wave-box second"><canvas id="waveCanvas2"></canvas><div class="wave-tick" id="waveTick">48 kHz / 24 bit</div></div>
+        </div>
+
+        <div class="llm-head" id="llmHead">
+          <span class="llm-tag"><span aria-hidden="true">🧠</span> LLM VIEW</span>
+          <span class="llm-sub" id="llmHeadSub"><b id="llmHeadName">민준</b> · 자동 판단</span>
+          <span class="llm-state" id="llmHeadState">대기</span>
+          <button class="cs-max-btn" id="llmMax" type="button" aria-pressed="false" title="큰 창으로 열기 (ESC 로 돌아오기)">
+            <span class="ico" aria-hidden="true">⛶</span><span id="llmMaxLabel">큰 창으로</span>
+          </button>
         </div>
 
         <div class="monitor" id="monitor" aria-live="polite">
@@ -1447,7 +1694,7 @@ body[data-csmax="1"]{overflow:hidden}
         </div>
       </section>
 
-      <div class="console">
+      <div class="console" id="consoleBar">
         <div class="console-top">
           <button class="wake-btn" id="wakeBtn" type="button" aria-pressed="false" title="호출어 대기 모드 (“하이 보이스”)">
             <span class="wake-ico" aria-hidden="true">🎙️</span>
@@ -5862,6 +6109,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     $("voiceTag").textContent = v.tag + " / " + v.freq;
     $("voiceRole").textContent = v.role;
     renderOrb(v);
+    syncLlmHero();
     $("waveTick").textContent = (48 + (v.ch % 3) * 2) + " kHz / 24 bit";
     $("consoleHint").innerHTML = "이름을 부르면 채널이 바뀝니다 · <b>" + v.name + " 불러줘</b>";
     if (changed && opts.sweep !== false) { sweep(); }
@@ -5889,6 +6137,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     if (meta && p !== "thinking") {
       meta.textContent = (p === "speaking" ? "ON AIR" : p === "listening" ? "MIC LIVE" : "READY");
     }
+    syncLlmState();
   }
 
   function placeholder() {
@@ -6242,6 +6491,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       badge.textContent = n > 99 ? "99+" : String(n);
       badge.className = "badge-count" + (n ? "" : " hidden");
     }
+    renderThread();
   }
 
   function flashBadge() {
@@ -7520,22 +7770,25 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       renderLog();
       toast("대화 기록을 지웠습니다");
     });
-    $("historyList").addEventListener("click", function (e) {
-      var b = e.target.closest ? e.target.closest("[data-replay],[data-reuse]") : null;
-      if (!b) { return; }
-      var idx = parseInt(b.getAttribute("data-replay") || b.getAttribute("data-reuse"), 10);
-      var entry = S.log[idx];
-      if (!entry) { return; }
-      if (b.hasAttribute("data-reuse") && entry.id) {
-        selectVoice(L.voicedBy(entry.id));
-        toast(entry.name + " 채널로 전환했습니다");
-        return;
-      }
-      if (entry.role === "user") { return; }
-      if (entry.id) { selectVoice(L.voicedBy(entry.id)); }
-      renderText(entry.text);
-      speak(entry.text, true);
-    });
+    $("historyList").addEventListener("click", historyAction);
+  }
+
+  /* 대화 기록 · 큰 창 스레드 공용 — 다시 듣기 / 이 목소리로 */
+  function historyAction(e) {
+    var b = e.target.closest ? e.target.closest("[data-replay],[data-reuse]") : null;
+    if (!b) { return; }
+    var idx = parseInt(b.getAttribute("data-replay") || b.getAttribute("data-reuse"), 10);
+    var entry = S.log[idx];
+    if (!entry) { return; }
+    if (b.hasAttribute("data-reuse") && entry.id) {
+      selectVoice(L.voicedBy(entry.id));
+      toast(entry.name + " 채널로 전환했습니다");
+      return;
+    }
+    if (entry.role === "user") { return; }
+    if (entry.id) { selectVoice(L.voicedBy(entry.id)); }
+    renderText(entry.text);
+    speak(entry.text, true);
   }
 
   /* ============================ AGENT · PIPELINE ==================== */
@@ -8135,6 +8388,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     var isMax = panel.getAttribute("data-max") === "1";
     if (want === isMax) { paintStudio(); return; }
     if (want) {
+      if (llmView.on) { openLlmMax(false); }
       if (!csHome) {
         csHome = document.createElement("div");
         csHome.className = "cs-home";
@@ -8165,6 +8419,166 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
         if (p && p.scrollIntoView) { try { p.scrollIntoView({ block: "nearest" }); } catch (e) {} }
       }, 70);
     }
+  }
+
+  /* ---------- 🧠 LLM VIEW (v2.4) — 답변·대화 창 + ⛶ 큰 창 ----------
+     자막 모니터(답변) · 에이전트 타임라인 · MCP 추천 · 입력 콘솔을 큰 창 안의
+     자리로 그대로 옮겼다가 원래 자리(placeholder)로 되돌린다. 노드를 옮길 뿐이라
+     입력 중인 글·음성 인식·읽기 상태·대화 기록이 그대로 살아 있는 채로 이어진다. */
+  var llmView = { on: false, homes: {} };
+  var LV_STATE = { idle: "대기", listening: "듣는 중", thinking: "생성 중", speaking: "발화 중" };
+
+  function llmParts() {
+    return [["monitor", "lvAnswerSlot"], ["agentPanel", "lvAgentSlot"],
+      ["mcpBar", "lvMcpSlot"], ["consoleBar", "lvConsoleSlot"]];
+  }
+
+  function syncLlmHero() {
+    var v = S.voice;
+    if (!v) { return; }
+    var win = $("llmMaxWin");
+    if (win) {
+      win.style.setProperty("--acc", v.c1);
+      win.style.setProperty("--acc2", v.c2);
+    }
+    if ($("lvName")) { $("lvName").textContent = v.name; }
+    if ($("lvTag")) { $("lvTag").textContent = v.tag + " / " + v.freq; }
+    if ($("lvRole")) { $("lvRole").textContent = v.role; }
+    var av = $("lvAvatar"), orb = $("orbArt");
+    if (av && orb) { av.innerHTML = orb.innerHTML; }
+    syncLlmMode();
+  }
+
+  function syncLlmMode() {
+    var m = (settings && settings.mode) || "auto";
+    var lab = (L.AGENT.modes && L.AGENT.modes[m]) || "자동 판단";
+    if ($("lvModeBtn")) {
+      $("lvModeBtn").textContent = lab;
+      $("lvModeBtn").setAttribute("data-mode", m);
+    }
+    if ($("llmHeadName")) { $("llmHeadName").textContent = S.voice ? S.voice.name : "LLM"; }
+    var sub = $("llmHeadSub");
+    if (sub) {
+      sub.innerHTML = "<b id=\"llmHeadName\">" + escapeHtml(S.voice ? S.voice.name : "LLM") + "</b> · " + escapeHtml(lab);
+    }
+  }
+
+  function syncLlmState() {
+    var txt = LV_STATE[S.phase] || "대기";
+    if ($("llmHeadState")) { $("llmHeadState").textContent = txt; }
+    if ($("lvHeadState")) { $("lvHeadState").textContent = txt; }
+  }
+
+  function paintLlmView() {
+    var win = $("llmMaxWin"), back = $("lvBack");
+    if (win) {
+      win.setAttribute("data-open", llmView.on ? "1" : "0");
+      win.setAttribute("aria-hidden", llmView.on ? "false" : "true");
+    }
+    if (back) { back.hidden = !llmView.on; }
+    try { document.body.setAttribute("data-lvmax", llmView.on ? "1" : "0"); } catch (e) {}
+    if ($("llmMax")) {
+      $("llmMax").setAttribute("aria-pressed", llmView.on ? "true" : "false");
+      $("llmMax").title = llmView.on ? "원래 화면으로 돌아가기 (ESC)" : "큰 창으로 열기 (ESC 로 돌아오기)";
+    }
+    if ($("llmMaxLabel")) { $("llmMaxLabel").textContent = llmView.on ? "축소" : "큰 창으로"; }
+    syncLlmHero();
+    syncLlmMode();
+    syncLlmState();
+  }
+
+  function openLlmMax(on) {
+    var win = $("llmMaxWin");
+    if (!win) { return; }
+    var want = on !== false;
+    if (want === llmView.on) { paintLlmView(); return; }
+    var parts = llmParts(), i, node, slot, home;
+    if (want) {
+      /* 코드 스튜디오 큰 창과 겹쳐 열지 않는다 */
+      if (studio.open && studio.max) { csMaxOpen(false); }
+      for (i = 0; i < parts.length; i++) {
+        node = $(parts[i][0]); slot = $(parts[i][1]);
+        if (!node || !slot || !node.parentNode) { continue; }
+        home = document.createElement("div");
+        home.className = "lv-home";
+        home.setAttribute("aria-hidden", "true");
+        node.parentNode.replaceChild(home, node);
+        slot.appendChild(node);
+        llmView.homes[parts[i][0]] = home;
+      }
+      llmView.on = true;
+      paintLlmView();
+      renderThread();
+      toast("⛶ 큰 창 · ESC 또는 축소를 누르면 원래 화면으로 돌아갑니다");
+      var fine = false;
+      try { fine = !!(window.matchMedia && window.matchMedia("(pointer:fine)").matches); } catch (e) {}
+      if (fine) {
+        setTimeout(function () {
+          var inp = $("input");
+          if (!inp) { return; }
+          try {
+            inp.focus({ preventScroll: true });
+            var len = inp.value.length;
+            inp.setSelectionRange(len, len);
+          } catch (e2) {}
+        }, 220);
+      }
+    } else {
+      for (i = 0; i < parts.length; i++) {
+        node = $(parts[i][0]); home = llmView.homes[parts[i][0]];
+        if (node && home && home.parentNode) { home.parentNode.replaceChild(node, home); }
+      }
+      llmView.homes = {};
+      llmView.on = false;
+      paintLlmView();
+      setTimeout(function () {
+        var mo = $("monitor");
+        if (mo && mo.scrollIntoView) { try { mo.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+      }, 70);
+    }
+  }
+
+  /* 큰 창 안의 이전 대화 스레드 — 대화 기록(S.log)을 그대로 그린다 */
+  function renderThread() {
+    var box = $("lvThread");
+    if (!box) { return; }
+    if ($("lvThreadCount")) { $("lvThreadCount").textContent = S.log.length ? S.log.length + "개" : "0"; }
+    if (!S.log.length) {
+      box.innerHTML = '<div class="lv-thread-empty"><b>아직 대화가 없습니다</b>' +
+        '아래 입력창이나 마이크로 말을 걸면<br>이 창에 대화가 차곡차곡 쌓입니다.</div>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < S.log.length; i++) {
+      var e = S.log[i];
+      if (e.role === "user") {
+        html += '<div class="log-item me"><div class="log-top"><span>' + e.t + '</span><span>YOU</span></div>' +
+          '<div class="log-text">' + escapeHtml(e.text) + '</div></div>';
+      } else {
+        html += '<div class="log-item" style="--vc1:' + e.c1 + ';--vc2:' + e.c2 + '">' +
+          '<div class="log-top"><span class="log-voice">' + escapeHtml(e.name || "") + '</span><span>' + e.t + '</span></div>' +
+          '<div class="log-text">' + escapeHtml(e.text) + '</div>' +
+          '<div class="log-actions"><button class="mini-btn" type="button" data-replay="' + i + '">다시 듣기</button>' +
+          '<button class="mini-btn" type="button" data-reuse="' + i + '">이 목소리로</button></div></div>';
+      }
+    }
+    box.innerHTML = html;
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function bindLlmView() {
+    if ($("llmMax")) { $("llmMax").addEventListener("click", function () { openLlmMax(!llmView.on); }); }
+    if ($("lvShrink")) { $("lvShrink").addEventListener("click", function () { openLlmMax(false); }); }
+    if ($("lvBack")) { $("lvBack").addEventListener("click", function () { openLlmMax(false); }); }
+    if ($("lvModeBtn")) {
+      $("lvModeBtn").addEventListener("click", function () {
+        var order = ["auto", "chat", "agent"];
+        var at = order.indexOf((settings && settings.mode) || "auto");
+        setMode(order[(at + 1) % order.length]);
+        syncLlmMode();
+      });
+    }
+    if ($("lvThread")) { $("lvThread").addEventListener("click", historyAction); }
   }
 
   function fillStudio(res) {
@@ -8722,6 +9136,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       }
     }
     agentRender();
+    syncLlmMode();
   }
 
   function setMode(m) {
@@ -8853,6 +9268,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
       var typing = tag === "input" || tag === "textarea" || tag === "select";
       if (e.key === "Escape") {
+        if (llmView.on) { openLlmMax(false); return; }
         var csP = $("codeStudio");
         if (csP && csP.getAttribute("data-max") === "1") { csMaxOpen(false); return; }
         closeSettings();
@@ -8907,6 +9323,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     bindMcp();
     bindAgent();
     bindCode();
+    bindLlmView();
     mcp = loadMcp();
     renderMcpStatus();
     renderRecs([]);
@@ -8917,6 +9334,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     agentRender();
     loadStudio();
     paintStudio();
+    paintLlmView();
     syncTimerChip();
     setInterval(syncTimerChip, 1000);
     /* v2.2 — “하이 보이스” 호출어 상시 대기: 앱을 열면 곧바로 켜진 상태로 시작한다.
