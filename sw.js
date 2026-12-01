@@ -1,9 +1,9 @@
-/* VOICE AGENT — offline app shell (v3.0).
+/* VOICE AGENT — offline app shell (v3.1).
    정적 자산은 캐시 우선, 화면(index.html)은 네트워크 우선으로 받아
    업데이트와 오프라인 실행을 동시에 만족시킵니다.
-   v3.0 — 20명 캐릭터 초상화·성우 오디오를 모두 걷어 내 캐시가 가볍습니다. */
-var VERSION = "3.0.0";
-var CACHE = "voice-agent-30-v" + VERSION;
+   v3.1 — 부가 기능은 ⚙️ 설정으로 옮기고 메인은 하나의 대화 창으로 통합했습니다. */
+var VERSION = "3.1.0";
+var CACHE = "voice-agent-31-v" + VERSION;
 var PRECACHE = [
   "./",
   "./index.html",
