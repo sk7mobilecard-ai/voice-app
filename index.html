@@ -343,38 +343,7 @@ body[data-state="speaking"] #orbArt{box-shadow:0 0 0 1px rgba(255,255,255,.28),0
 .mini-btn.on{color:#04121a;background:linear-gradient(135deg,#6dffb8,#2ee6ff);border-color:transparent;font-weight:700}
 .mini-btn svg{width:12px;height:12px}
 .mini-btn[hidden]{display:none}
-.input-row{display:grid;grid-template-columns:46px 34px minmax(0,1fr) 46px;gap:9px;align-items:end}
-.mic-btn{
-  position:relative;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;
-  border:1px solid rgba(46,230,255,.28);background:linear-gradient(160deg,rgba(46,230,255,.16),rgba(123,92,255,.14));
-  color:#c9f6ff;transition:.18s transform,.18s box-shadow,.18s border-color;
-}
-.mic-btn:hover{box-shadow:0 0 24px -8px var(--acc);border-color:rgba(46,230,255,.55)}
-.mic-btn:active{transform:scale(.94)}
-.mic-btn svg{width:20px;height:20px}
-.mic-btn.rec{color:#fff;border-color:rgba(255,77,94,.7);background:linear-gradient(160deg,rgba(255,77,94,.35),rgba(255,79,163,.25));box-shadow:0 0 30px -8px var(--red)}
-.mic-btn.rec::after{content:"";position:absolute;inset:-4px;border-radius:18px;border:1px solid rgba(255,77,94,.6);animation:recp 1.3s ease-out infinite}
-@keyframes recp{0%{transform:scale(.94);opacity:.9}100%{transform:scale(1.16);opacity:0}}
-.mic-btn[disabled]{opacity:.45;cursor:not-allowed}
-
-/* continuous hands-free toggle, right beside the mic */
-.hf-btn{
-  position:relative;width:34px;height:46px;border-radius:13px;display:grid;place-items:center;gap:1px;
-  align-content:center;
-  border:1px dashed rgba(150,180,255,.28);background:rgba(255,255,255,.025);color:var(--dim-2);
-  transition:.18s color,.18s border-color,.18s background,.18s box-shadow;
-}
-.hf-btn svg{width:16px;height:16px}
-.hf-btn .hf-dot{width:5px;height:5px;border-radius:50%;background:currentColor;display:block;margin-top:2px}
-.hf-btn:hover{color:var(--txt);border-color:var(--line-2)}
-.hf-btn.on{
-  color:#04170f;border-style:solid;border-color:transparent;
-  background:linear-gradient(160deg,#8dffcb,#2ee6ff);
-  box-shadow:0 0 22px -6px #6dffb8;
-}
-.hf-btn.on .hf-dot{animation:dotp 1.3s ease-in-out infinite}
-.hf-btn[disabled]{opacity:.4;cursor:not-allowed}
-body[data-state="listening"] .hf-btn.on{box-shadow:0 0 26px -4px #6dffb8,0 0 0 2px rgba(109,255,184,.25)}
+.input-row{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:9px;align-items:end}
 
 /* header app-install pill */
 .install-btn{
@@ -703,12 +672,10 @@ body[data-state="listening"] .hf-btn.on{box-shadow:0 0 26px -4px #6dffb8,0 0 0 2
   .quick{padding:8px 12px 9px;gap:6px}
   .qchip{font-size:10.5px;padding:6px 10px}
   .console{padding:9px;gap:7px;border-radius:16px}
-  .console-top{display:flex;min-height:0}
+  .console-top{display:flex;min-height:0;justify-content:flex-end}
   .console-hint{display:none}
-  .input-row{grid-template-columns:42px 30px minmax(0,1fr) 42px;gap:6px}
-  .mic-btn,.send-btn{width:42px;height:42px;border-radius:13px}
-  .hf-btn{width:30px;height:42px;border-radius:12px}
-  .hf-btn svg{width:14px;height:14px}
+  .input-row{grid-template-columns:minmax(0,1fr) 42px;gap:6px}
+  .send-btn{width:42px;height:42px;border-radius:13px}
   .install-btn{height:30px;padding:0 9px;font-size:10.5px;border-radius:9px}
   .install-btn .inst-lbl{display:none}
   #input{min-height:42px;padding:11px 13px;font-size:14px;border-radius:13px}
@@ -974,19 +941,6 @@ body[data-state="listening"] .hf-btn.on{box-shadow:0 0 26px -4px #6dffb8,0 0 0 2
   color:var(--dim-2);border:1px solid var(--line);border-radius:4px;padding:1px 3px;
 }
 
-/* ---------- wake word button ---------- */
-.wake-btn{
-  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9px;
-  border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:10px;color:var(--dim);transition:.18s;
-}
-.wake-btn b{font-size:9.5px;font-weight:700;color:#c8d3ef;letter-spacing:.01em}
-.wake-btn:hover{color:var(--txt);border-color:var(--line-2);background:rgba(255,255,255,.07)}
-.wake-btn.on{
-  border-color:rgba(109,255,184,.5);background:linear-gradient(135deg,rgba(109,255,184,.16),rgba(46,230,255,.12));
-  color:#d9ffee;box-shadow:0 0 20px -10px var(--lime);
-}
-.wake-btn.on b{color:#fff}
-.wake-btn.on .wake-ico{animation:wakepulse 1.8s ease-in-out infinite}
 @keyframes wakepulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.16);opacity:.75}}
 /* ---------- 호출어 상시 대기 배지 (v2.2) ---------- */
 .wake-banner{
@@ -1028,9 +982,6 @@ body[data-wake="1"] .onair .dot{box-shadow:0 0 10px var(--lime)}
   .cmd-guide{padding:0 12px 3px}
   .cmd-label{font-size:9.5px}
   .cmd-chip{font-size:10px;padding:5px 9px}
-  .wake-btn{padding:4px 7px}
-  .wake-btn b{font-size:9px}
-  .wake-btn .wake-txt{display:none}
   .console-hint{display:none}
 }
 @media (max-width:430px){
@@ -1422,9 +1373,7 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
 .lv-console{flex:0 0 auto;padding:8px 14px 12px}
 .lv-console .console{border-radius:16px;padding:10px 12px}
 @media (min-width:860px){
-  .lv-console .input-row{grid-template-columns:52px 38px minmax(0,1fr) 52px;gap:10px}
-  .lv-console .mic-btn{width:52px;height:52px;border-radius:16px}
-  .lv-console .hf-btn{width:38px;height:52px;border-radius:14px}
+  .lv-console .input-row{grid-template-columns:minmax(0,1fr) 52px;gap:10px}
   .lv-console .send-btn{width:52px;height:52px;border-radius:16px}
   .lv-console #input{min-height:52px;font-size:15.5px;padding:14px 16px}
 }
@@ -1473,9 +1422,37 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
   .stage::-webkit-scrollbar-thumb{background:rgba(46,230,255,.24);border-radius:6px}
 }
 
+/* ============================================================
+   🧹 v2.5 — 마이크 · 핸즈프리 · 보이스(호출어) 버튼 제거
+   음성은 “하이 보이스” 상시 대기가 알아서 켜고 끄므로 화면에는
+   키보드 입력창 + 전송 버튼 + 얇은 상태 줄만 남긴다.
+   ============================================================ */
+.console-top{justify-content:flex-end}
+.console-top .console-hint{flex:1 1 auto;min-width:0;text-align:left}
+.input-row{align-items:center}
+/* 상태 줄 — 버튼이 아니라 글자만 있는 작은 안내 */
+.wake-banner{
+  margin:0;padding:0 3px;border:0;background:none;border-radius:0;
+  font-size:10.5px;line-height:1.5;color:#9ef0cd;min-width:0;
+  white-space:normal;word-break:keep-all;
+}
+.wake-banner.show{display:flex;align-items:center}
+.wake-banner b{color:#eafff5}
+.wake-banner.touch{color:#ffd98a;border:0;background:none}
+.wake-banner.touch .wb-dot{background:#ffcf5c;box-shadow:0 0 8px #ffcf5c;animation:none}
+.wake-banner.idle{color:var(--dim-2)}
+.wake-banner.idle .wb-dot{background:var(--dim-2);box-shadow:none;animation:none}
+.wake-banner .wb-dot{width:5px;height:5px;margin-top:1px}
+/* 설정 모달 — 호출어 상시 대기는 스위치 대신 고정 표시 */
+.pill-static{
+  flex:0 0 auto;padding:4px 10px;border-radius:999px;white-space:nowrap;
+  font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#d9ffee;
+  border:1px solid rgba(109,255,184,.36);
+  background:linear-gradient(135deg,rgba(109,255,184,.16),rgba(46,230,255,.1));
+}
 </style>
 </head>
-<body data-state="idle" data-pwa="1" data-ver="2.4">
+<body data-state="idle" data-pwa="1" data-ver="2.5">
 <noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;text-align:center;background:#05060b;color:#e9eefc;font-family:sans-serif;line-height:1.7">이 보이스 스튜디오는 자바스크립트가 필요합니다.<br>브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</div></noscript>
 <div class="cs-back" id="csBack" hidden aria-hidden="true"></div>
 <div class="lv-back" id="lvBack" hidden aria-hidden="true"></div>
@@ -1702,11 +1679,6 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
 
       <div class="console" id="consoleBar">
         <div class="console-top">
-          <button class="wake-btn" id="wakeBtn" type="button" aria-pressed="false" title="호출어 대기 모드 (“하이 보이스”)">
-            <span class="wake-ico" aria-hidden="true">🎙️</span>
-            <span class="wake-txt" id="wakeState">대기 중</span>
-            <b id="wakeWord">하이 보이스</b>
-          </button>
           <span class="console-hint" id="consoleHint">이름을 부르면 채널이 바뀝니다 · <b>민준 불러줘</b></span>
           <button class="mini-btn on" id="autoSpeakBtn" title="응답 자동 읽기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h3l4 3V6L7 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>
@@ -1717,22 +1689,15 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
             정지
           </button>
         </div>
-        <div class="wake-banner" id="wakeBanner" role="status" aria-live="polite">
-          <span class="wb-dot" aria-hidden="true"></span>
-          <span id="wakeBannerText">🎙️ 하이 보이스 대기 중</span>
-        </div>
         <div class="input-row">
-          <button class="mic-btn" id="micBtn" title="말로 입력" aria-label="말로 입력">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/><path d="M9 21h6"/></svg>
-          </button>
-          <button class="hf-btn" id="handsFreeBtn" type="button" aria-pressed="false" title="연속 음성 호출 (핸즈프리) 켜기" aria-label="연속 음성 호출 모드">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h9.5a2 2 0 0 1 2 2v1.5a2 2 0 0 0 2 2h1.5"/><path d="M17.5 4.5 20 8l-2.5 3.5"/><path d="M20 18.5h-9.5a2 2 0 0 1-2-2V15a2 2 0 0 0-2-2H5"/><path d="M6.5 19.5 4 16l2.5-3.5"/></svg>
-            <span class="hf-dot" aria-hidden="true"></span>
-          </button>
           <textarea id="input" rows="1" placeholder="메시지나 명령 — 예) 하이 보이스, 3분 타이머 맞춰줘" autocomplete="off" spellcheck="false"></textarea>
           <button class="send-btn" id="sendBtn" title="보내기" aria-label="보내기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
           </button>
+        </div>
+        <div class="wake-banner" id="wakeBanner" role="status" aria-live="polite">
+          <span class="wb-dot" aria-hidden="true"></span>
+          <span id="wakeBannerText">🎙️ 하이 보이스 대기 중</span>
         </div>
       </div>
     </div>
@@ -1849,8 +1814,8 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
         <div class="note">호출어를 말하면 비프음과 함께 “네, 듣고 있어요!”라고 답하고 명령을 기다립니다. “하이 보이스, 깃허브 확인해줘”처럼 한 번에 말해도 됩니다. 이름(민준아·서연아)만 불러도 호출됩니다.</div>
       </div>
       <div class="switch-row">
-        <div class="switch-txt">호출어 항상 켜짐<small>앱을 열면 “하이 보이스” 대기가 바로 켜집니다</small></div>
-        <button class="sw on" id="wakeAlwaysSwitch" aria-label="호출어 항상 켜짐"></button>
+        <div class="switch-txt">호출어 상시 대기<small>앱을 열면 “하이 보이스” 대기가 바로 켜지고, 화면을 한 번 터치하면 마이크가 열립니다. 화면에서는 끄지 않습니다.</small></div>
+        <span class="pill-static" id="wakeAlwaysState">항상 켜짐</span>
       </div>
       <div class="switch-row">
         <div class="switch-txt">호출 확인음 (비프)<small>호출어를 알아들었을 때 짧은 소리를 냅니다</small></div>
@@ -6144,6 +6109,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       meta.textContent = (p === "speaking" ? "ON AIR" : p === "listening" ? "MIC LIVE" : "READY");
     }
     syncLlmState();
+    wakeSyncBanner();
   }
 
   function placeholder() {
@@ -6813,16 +6779,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
 
   function setupRecognition() {
     if (!SR) {
-      var b = $("micBtn");
-      if (b) {
-        b.setAttribute("disabled", "disabled");
-        b.title = "이 브라우저는 음성 인식을 지원하지 않습니다 (Chrome 권장)";
-      }
-      var hb = $("handsFreeBtn");
-      if (hb) {
-        hb.setAttribute("disabled", "disabled");
-        hb.title = "이 브라우저는 음성 인식을 지원하지 않습니다 (Chrome 권장)";
-      }
+      /* v2.5 — 마이크 버튼이 없으므로 상태 줄에서만 알린다 */
+      wakeSyncBanner();
       return;
     }
     var rec = new SR();
@@ -6839,7 +6797,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       wakeClearArm();
       wakeSyncBanner();
       setPhase("listening");
-      $("micBtn").classList.add("rec");
       var meta = $("monitorMeta");
       if (meta) {
         meta.textContent = wake.on ? "WAKE · “" + phrase() + "” 대기" : "MIC LIVE · 말씀하세요";
@@ -6865,7 +6822,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     rec.onerror = function (ev) {
       S.recActive = false;
       wake.live = false;
-      $("micBtn").classList.remove("rec");
       setPhase("idle");
       var code = ev && ev.error ? ev.error : "";
       if (code === "not-allowed" || code === "service-not-allowed") {
@@ -6894,7 +6850,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     rec.onend = function () {
       S.recActive = false;
       wake.live = false;
-      $("micBtn").classList.remove("rec");
       if (S.phase === "listening") { setPhase("idle"); }
       if (!$("input").value) { placeholder(); }
       if (wake.on) {
@@ -6908,17 +6863,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     S.rec = rec;
   }
 
-  function toggleMic() {
-    if (!S.rec) { toast("이 브라우저는 음성 인식을 지원하지 않습니다. Chrome을 권장합니다.", true); return; }
-    if (S.recActive) {
-      if (hf.on && !wake.on) { setHandsFree(false, true); toast("연속 음성 호출을 멈췄습니다."); }
-      try { S.rec.stop(); } catch (e) {}
-      return;
-    }
-    stopSpeak();
-    try { S.rec.start(); } catch (e) { toast("마이크를 시작하지 못했습니다: " + e.message, true); }
-  }
-
   /* --------------------- hands-free voice loop ---------------------- */
   /* 토글을 켜 두면 한 번의 발화가 끝날 때마다 스스로 다시 듣습니다.
      답변을 읽는 동안에는 마이크를 열지 않고, 오류·권한 거부·네트워크
@@ -6930,13 +6874,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   }
 
   function hfSyncButton() {
-    var b = $("handsFreeBtn");
-    if (!b) { return; }
-    b.className = "hf-btn" + (hf.on ? " on" : "");
-    b.setAttribute("aria-pressed", hf.on ? "true" : "false");
-    b.title = hf.on
-      ? "연속 음성 호출 켜짐 · 말이 끝나면 다시 듣습니다"
-      : "연속 음성 호출 (핸즈프리) 켜기";
+    /* v2.5 — 핸즈프리 버튼은 화면에서 사라졌다. 상태만 body 에 남긴다. */
+    try { document.body.setAttribute("data-hf", hf.on ? "1" : "0"); } catch (e) {}
   }
 
   function hfArm(delay) {
@@ -6959,7 +6898,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     hfSyncButton();
     if (!want) {
       hfClear();
-      if (!quiet) { toast("연속 음성 호출을 껐습니다. 마이크 버튼으로 한 번씩 듣습니다."); }
+      if (!quiet) { toast("음성 대기를 잠시 멈췄습니다."); }
       return;
     }
     if (!quiet) {
@@ -6983,7 +6922,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     hf.on = false;
     hfClear();
     hfSyncButton();
-    toast("연속 음성 호출을 자동으로 껐습니다 · " + why, true);
+    toast("음성 인식을 다시 시작하지 못했습니다 · " + why, true);
   }
 
   /* ---------------------------- PWA install ------------------------- */
@@ -7579,7 +7518,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     setSwitch("autoSpeakSwitch", settings.autoSpeak);
     setSwitch("highlightSwitch", settings.highlight);
     setSwitch("keepLogSwitch", settings.keepLog);
-    setSwitch("wakeAlwaysSwitch", wake.on);
+    if ($("wakeAlwaysState")) { $("wakeAlwaysState").textContent = wake.on ? "항상 켜짐" : "꺼짐"; }
     setSwitch("wakeBeepSwitch", settings.wakeBeep !== false);
     if ($("wakeInput")) { $("wakeInput").value = settings.wakePhrase || L.AGENT.defaultWake; }
     syncWakePresets();
@@ -7692,11 +7631,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     $("keepLogSwitch").addEventListener("click", function () {
       this.className = /on/.test(this.className) ? "sw" : "sw on";
     });
-    if ($("wakeAlwaysSwitch")) {
-      $("wakeAlwaysSwitch").addEventListener("click", function () {
-        setWakeMode(!wake.on);      /* 켜고 끄는 즉시 저장되고 배지도 함께 바뀐다 */
-      });
-    }
     if ($("wakeBeepSwitch")) {
       $("wakeBeepSwitch").addEventListener("click", function () {
         this.className = /on/.test(this.className) ? "sw" : "sw on";
@@ -8898,18 +8832,10 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   }
 
   function syncWake() {
-    var b = $("wakeBtn");
-    if ($("wakeWord")) { $("wakeWord").textContent = phrase(); }
-    var st = $("wakeState");
-    if (st) { st.textContent = wake.on ? "대기 중" : "꺼짐"; }
+    /* v2.5 — 화면에 버튼이 없으므로 상태 줄과 설정 모달의 표시만 맞춘다 */
     try { document.body.setAttribute("data-wake", wake.on ? "1" : "0"); } catch (e) {}
-    setSwitch("wakeAlwaysSwitch", wake.on);
+    if ($("wakeAlwaysState")) { $("wakeAlwaysState").textContent = wake.on ? "항상 켜짐" : "꺼짐"; }
     wakeSyncBanner();
-    if (!b) { return; }
-    b.className = "wake-btn" + (wake.on ? " on" : "");
-    b.setAttribute("aria-pressed", wake.on ? "true" : "false");
-    b.title = wake.on ? "호출어 대기 중 · “" + phrase() + "” (누르면 끔)"
-      : "호출어 대기 모드 (“" + phrase() + "”)";
   }
 
   /* ---- 호출어 상시 대기 루프 (v2.2) ---------------------------------
@@ -8918,7 +8844,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
      읽거나 생각하는 동안(busy)에는 쉬었다가 끝나면 복귀한다.
      안드로이드 크롬처럼 첫 제스처 전에는 마이크를 막는 브라우저에서는
      안내 배지를 띄우고, 화면을 한 번 터치하는 순간 즉시 켠다. */
-  function wakeBanner(text, touch) {
+  function wakeBanner(text, cls) {
     var el = $("wakeBanner");
     if (!el) { return; }
     if (!text) {
@@ -8926,23 +8852,32 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       el.setAttribute("aria-hidden", "true");
       return;
     }
-    el.className = "wake-banner show" + (touch ? " touch" : "");
+    el.className = "wake-banner show" + (cls ? " " + cls : "");
     el.setAttribute("aria-hidden", "false");
     var t = $("wakeBannerText");
     if (t) { t.innerHTML = text; }
   }
 
   function wakeSyncBanner() {
-    if (!wake.on) { wakeBanner(""); return; }
+    if (!wake || !wake.on) { wakeBanner(""); return; }
     if (!S.rec) {
-      wakeBanner("🎙️ 이 브라우저는 음성 인식을 지원하지 않습니다 · Chrome을 권장합니다", true);
+      wakeBanner("🎙️ 이 브라우저는 음성 인식을 지원하지 않습니다 · Chrome 권장", "touch");
       return;
     }
     if (wake.needTouch) {
       /* 아직 화면을 만진 적이 없으면 “한 번 터치” 안내, 이미 만졌는데도 막히면 권한 안내 */
       wakeBanner(wake.gestured
-        ? "🎙️ 호출어 항상 켜짐 · 마이크 권한을 허용해 주세요 (주소창 자물쇠 → 마이크 허용)"
-        : "👆 호출어 항상 켜짐 · 화면을 한 번 터치하면 마이크가 바로 켜집니다", true);
+        ? "🎙️ 마이크 권한을 허용해 주세요 (자물쇠 → 마이크)"
+        : "👆 화면을 한 번 터치하면 마이크가 켜집니다", "touch");
+      return;
+    }
+    if (wake.live || S.recActive) {
+      wakeBanner("🎙️ <b>" + escapeHtml(phrase()) + "</b> 듣는 중 · 이름을 불러 보세요", "live");
+      return;
+    }
+    if (S.phase === "speaking" || S.phase === "thinking") {
+      wakeBanner(S.phase === "speaking" ? "🔊 답변을 읽는 중 · 끝나면 다시 들을게요"
+        : "🧠 답변을 만드는 중 · 끝나면 다시 들을게요", "idle");
       return;
     }
     /* 인식이 잠깐 끝나 다시 여는 사이에도 같은 문구를 유지해 배지가 깜빡이지 않게 한다 */
@@ -9013,11 +8948,9 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   function wakeBindGesture() {
     if (wake.gestureBound) { return; }
     wake.gestureBound = true;
-    wake._gesture = function (e) {
-      var t = e && e.target;
-      var onWakeBtn = !!(t && t.closest && t.closest("#wakeBtn"));
-      if (!onWakeBtn) { wake.gestured = true; }
-      if (!wake.on || !wake.needTouch || onWakeBtn) { return; }   /* 끄려고 누른 건 존중한다 */
+    wake._gesture = function () {
+      wake.gestured = true;
+      if (!wake.on || !wake.needTouch) { return; }
       wake.needTouch = false;
       wakeSyncBanner();
       syncWake();
@@ -9205,9 +9138,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
         setMode(b.getAttribute("data-mode"));
       });
     }
-    if ($("wakeBtn")) {
-      $("wakeBtn").addEventListener("click", function () { setWakeMode(!wake.on); });
-    }
     if ($("cmdChips")) {
       $("cmdChips").addEventListener("click", function (e) {
         var b = e.target.closest ? e.target.closest("[data-cmd]") : null;
@@ -9244,11 +9174,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       }
     });
     $("input").addEventListener("input", autoGrow);
-    $("micBtn").addEventListener("click", toggleMic);
-    $("handsFreeBtn").addEventListener("click", function () {
-      if (!S.rec) { toast("이 브라우저는 음성 인식을 지원하지 않습니다. Chrome을 권장합니다.", true); return; }
-      setHandsFree(!hf.on);
-    });
     $("stopBtn").addEventListener("click", function () { stopSpeak(); });
     $("autoSpeakBtn").addEventListener("click", function () {
       settings.autoSpeak = !settings.autoSpeak;
@@ -9284,7 +9209,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
         return;
       }
       if (typing) { return; }
-      if (e.key.toLowerCase() === "m") { toggleMic(); }
       if (e.key.toLowerCase() === "h") { openDrawer(); }
       if (e.key.toLowerCase() === "s") { openSettings(); }
       if (e.key === " ") { e.preventDefault(); previewVoice(true); }
@@ -9345,7 +9269,9 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     setInterval(syncTimerChip, 1000);
     /* v2.2 — “하이 보이스” 호출어 상시 대기: 앱을 열면 곧바로 켜진 상태로 시작한다.
        사용자가 직접 끈 적이 있으면 저장된 settings.wakeOn=false 로 그 선택을 지킨다. */
-    wake.on = settings.wakeOn !== false;
+    /* v2.5 — 화면에서 끌 수 있는 버튼이 없으므로 “하이 보이스” 상시 대기는 늘 켜진다 */
+    wake.on = true;
+    settings.wakeOn = true;
     hf.on = false;
     syncWake();
     hfSyncButton();
