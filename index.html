@@ -846,6 +846,8 @@ body[data-state="thinking"] .viz-core{box-shadow:0 0 0 1px rgba(123,92,255,.34),
 
 /* ---------- command guide ---------- */
 .cmd-guide{position:relative;z-index:2;padding:0 18px 1px}
+/* 추천 MCP 카드가 뜨면 명령어 예시 줄은 자리를 비켜 준다 */
+#mcpBar[data-empty="0"] ~ .cmd-guide{display:none}
 .cmd-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .cmd-label{
   display:flex;align-items:center;gap:5px;font-size:10px;letter-spacing:.01em;color:#b9c6e8;
@@ -2323,7 +2325,10 @@ var VOICE_PROFILES = {
     }
     var out = [];
     for (var i = 0; i < ids.length; i++) {
-      out.push({ id: ids[i], item: mcpById(ids[i]), score: 0.1, hits: [], reason: why, kind: "default" });
+      out.push({
+        id: ids[i], item: mcpById(ids[i]), score: 0.1, hits: [],
+        reason: i === 0 ? why : "이 대화에 있으면 좋을 도구예요", kind: "default"
+      });
     }
     return out;
   }
