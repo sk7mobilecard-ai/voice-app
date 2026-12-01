@@ -1061,7 +1061,8 @@ body[data-wake="1"] .onair .dot{box-shadow:0 0 10px var(--lime)}
 }
 
 /* ============================================================
-   💻 CODE STUDIO — 음성 코딩 도우미 (에디터 + 즉시 실행 미리보기)
+   💻 CODE STUDIO (v2.3) — 하나의 박스 카드 + ⛶ 큰 창(전체 화면) 모드
+   헤더 · 탭 · 본문 · 푸터가 모두 이 테두리 하나 안에 들어간다.
    ============================================================ */
 .code-chip{
   border-color:rgba(46,230,255,.34);background:linear-gradient(135deg,rgba(46,230,255,.16),rgba(123,92,255,.14));
@@ -1071,46 +1072,85 @@ body[data-wake="1"] .onair .dot{box-shadow:0 0 10px var(--lime)}
 .code-chip:hover{border-color:rgba(46,230,255,.6)}
 
 .code-studio{
-  position:relative;z-index:2;flex:0 1 auto;min-height:0;margin:8px 18px 0;
-  max-height:min(58vh,440px);
-  border-radius:16px;border:1px solid rgba(46,230,255,.3);
-  background:linear-gradient(140deg,rgba(10,20,32,.96),rgba(6,9,16,.97));
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 22px 44px -40px rgba(46,230,255,.9);
-  display:none;
+  position:relative;z-index:2;flex:0 0 auto;margin:8px 18px 0;
+  max-height:min(70vh,520px);
+  border-radius:18px;border:1px solid rgba(46,230,255,.32);
+  background:linear-gradient(155deg,#0c1624,#070a12 62%,#06090f);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 26px 48px -42px rgba(46,230,255,.9);
+  display:none;overflow:hidden;
 }
-.code-studio[data-open="1"]{display:flex;flex-direction:column}
-.code-studio[data-open="1"] .cs-head,
-.code-studio[data-open="1"] .cs-foot{flex:0 0 auto}
-.code-studio[data-open="1"] .cs-body{flex:1 1 auto;min-height:0;overflow:auto;padding-bottom:2px}
-.code-studio[data-open="1"]{animation:csIn .28s ease both}
+.code-studio[data-open="1"]{display:flex;flex-direction:column;animation:csIn .28s ease both}
 @keyframes csIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-.cs-head{display:flex;align-items:center;gap:6px;padding:8px 10px;min-width:0;flex-wrap:wrap}
+/* 헤더 — 제목 · 파일 · 상태 · 액션이 한 줄 */
+.cs-head{
+  display:flex;align-items:center;gap:8px;flex:0 0 auto;min-width:0;
+  padding:10px 12px;border-bottom:1px solid rgba(150,180,255,.1);
+  background:linear-gradient(120deg,rgba(46,230,255,.09),rgba(123,92,255,.07) 62%,transparent);
+}
+.cs-id{display:flex;align-items:center;gap:7px;min-width:0;flex:1 1 auto}
 .cs-tag{
   display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;
-  font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:#9df0ff;
-  padding:3px 6px;border-radius:6px;border:1px solid rgba(46,230,255,.4);background:rgba(46,230,255,.1);
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:#9df0ff;
+  padding:3px 7px;border-radius:7px;border:1px solid rgba(46,230,255,.4);background:rgba(46,230,255,.1);
 }
 .cs-file{
-  font-family:var(--mono);font-size:10.5px;color:#e6f8ff;flex:1 1 auto;min-width:0;
+  font-family:var(--mono);font-size:10.5px;color:#e6f8ff;min-width:0;flex:0 1 auto;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.cs-meta{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--dim-2);white-space:nowrap}
-.cs-tabs{display:flex;gap:3px;flex:0 0 auto;background:rgba(255,255,255,.04);border-radius:9px;padding:2px}
-.cs-tabs button{
-  font-size:10px;padding:4px 8px;border-radius:7px;color:var(--dim);white-space:nowrap;
+.cs-meta{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--dim-2);white-space:nowrap;flex:0 0 auto}
+.cs-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+
+/* ⛶ 큰 창으로 — 박스에서 가장 눈에 띄는 버튼 */
+.cs-max-btn{
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  font-size:11px;font-weight:800;letter-spacing:-.01em;color:#03121a;
+  padding:7px 11px;border-radius:10px;border:1px solid rgba(46,230,255,.6);
+  background:linear-gradient(135deg,#8df3ff,#3cb9ff 62%,#7b5cff);
+  box-shadow:0 8px 20px -10px rgba(46,230,255,.95);
+  transition:filter .18s,transform .18s,background .18s;
 }
-.cs-tabs button.on{background:rgba(46,230,255,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(46,230,255,.34)}
+.cs-max-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.cs-max-btn .ico{font-size:13px;line-height:1}
+.code-studio[data-max="1"] .cs-max-btn{
+  color:#e8f6ff;background:rgba(255,255,255,.1);border-color:rgba(150,180,255,.42);box-shadow:none;
+}
+.code-studio[data-fresh="1"] .cs-max-btn{animation:cspulse 1.5s ease-in-out 4}
+@keyframes cspulse{
+  0%,100%{box-shadow:0 8px 20px -10px rgba(46,230,255,.95)}
+  50%{box-shadow:0 0 0 7px rgba(46,230,255,.16),0 8px 26px -8px rgba(46,230,255,1)}
+}
 .cs-close{
-  font-size:10px;color:var(--dim);border:1px solid var(--line);border-radius:8px;padding:4px 8px;flex:0 0 auto;
+  width:30px;height:30px;display:grid;place-items:center;border-radius:9px;
+  font-size:13px;line-height:1;color:var(--dim);border:1px solid var(--line);background:rgba(255,255,255,.03);
+}
+.cs-close:hover{color:#fff;border-color:var(--line-2);background:rgba(255,255,255,.09)}
+
+/* 탭 — 박스 안 한 줄 세그먼트 */
+.cs-tabs{display:flex;gap:4px;flex:0 0 auto;padding:8px 12px 0;overflow-x:auto;scrollbar-width:none}
+.cs-tabs::-webkit-scrollbar{display:none}
+.cs-tabs button{
+  flex:1 0 auto;white-space:nowrap;font-size:10.5px;font-weight:700;letter-spacing:-.01em;
+  padding:6px 9px;border-radius:9px;color:var(--dim);
+  border:1px solid transparent;background:rgba(255,255,255,.035);
+}
+.cs-tabs button:hover{color:#dfefff;background:rgba(255,255,255,.07)}
+.cs-tabs button.on{
+  color:#fff;background:rgba(46,230,255,.16);border-color:rgba(46,230,255,.38);
+  box-shadow:inset 0 0 20px -14px #2ee6ff;
 }
 
-.cs-body{position:relative;padding:0 10px;min-height:0}
-.cs-pane[data-pane]{display:block}
+/* 본문 — 탭 하나면 전체 높이, ‘둘 다’면 2단 */
+.cs-body{display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;overflow:auto;padding:10px 12px 0}
+.cs-pane{display:flex;flex-direction:column;gap:6px;min-height:0}
 .cs-pane[hidden]{display:none}
+.code-studio[data-tab="both"] .cs-body{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+@media (min-width:900px){
+  .code-studio[data-tab="both"] .cs-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
 
 .cs-editor{
-  width:100%;height:clamp(116px,19vh,190px);min-height:104px;resize:vertical;
+  width:100%;height:clamp(132px,20vh,200px);min-height:112px;resize:vertical;
   font-family:var(--mono);font-size:11.5px;line-height:1.6;
   color:#d7e8ff;background:rgba(0,0,0,.5);border:1px solid rgba(46,230,255,.16);
   border-radius:10px;padding:10px 12px;outline:none;
@@ -1119,15 +1159,13 @@ body[data-wake="1"] .onair .dot{box-shadow:0 0 10px var(--lime)}
 .cs-editor:focus{border-color:rgba(46,230,255,.45);box-shadow:0 0 0 3px rgba(46,230,255,.08)}
 
 .cs-frame{
-  width:100%;height:clamp(150px,25vh,235px);min-height:132px;border:1px solid rgba(46,230,255,.16);
+  width:100%;height:clamp(168px,26vh,250px);min-height:140px;border:1px solid rgba(46,230,255,.16);
   border-radius:10px;background:#0b0e17;display:block;
 }
-.cs-hint{
-  font-size:10.5px;line-height:1.6;color:var(--dim);padding:8px 2px 2px;
-}
+.cs-hint{font-size:10.5px;line-height:1.6;color:var(--dim);padding:0 2px 2px}
 .cs-hint.warn{color:#ffcf8a}
 
-.cs-gh{display:flex;flex-direction:column;gap:8px;padding:6px 0 4px;max-height:min(300px,42vh);overflow:auto}
+.cs-gh{display:flex;flex-direction:column;gap:8px;padding:2px 0 4px;max-height:min(300px,42vh);overflow:auto}
 .cs-field{display:flex;flex-direction:column;gap:4px;font-size:10px;color:var(--dim)}
 .cs-field .inp{font-size:11.5px;padding:9px 10px;border-radius:9px}
 .cs-ghrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
@@ -1136,7 +1174,10 @@ body[data-wake="1"] .onair .dot{box-shadow:0 0 10px var(--lime)}
 .cs-note.ok{color:#9dffcf}
 .cs-note.err{color:#ffb0b8}
 
-.cs-foot{display:flex;align-items:center;gap:6px;padding:8px 10px 10px;flex-wrap:wrap}
+.cs-foot{
+  display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:wrap;
+  padding:10px 12px;border-top:1px solid rgba(150,180,255,.08);
+}
 .cs-btn{
   font-size:10.5px;padding:7px 10px;border-radius:9px;
   border:1px solid var(--line);background:rgba(255,255,255,.04);color:#dbe7ff;white-space:nowrap;
@@ -1156,23 +1197,78 @@ body[data-studio="1"] .visual{display:none}
 body[data-studio="1"] .agent-body{max-height:min(176px,24vh);overflow:auto}
 .code-studio[data-open="1"] ~ .mcp-bar{flex:0 0 auto}
 
+/* ---------- ⛶ 큰 창 모드 : 화면 대부분(모바일은 전체 화면)을 쓰는 오버레이 ---------- */
+.cs-back{
+  position:fixed;inset:0;z-index:84;background:rgba(3,5,10,.76);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+}
+.cs-back[hidden]{display:none}
+body[data-csmax="1"]{overflow:hidden}
+.code-studio[data-max="1"]{
+  position:fixed;z-index:85;inset:0;margin:0;
+  width:100vw;height:100vh;height:100dvh;max-height:none;
+  border-radius:0;border:0;
+  box-shadow:0 0 0 1px rgba(46,230,255,.22),0 50px 130px -50px #000;
+  animation:csMaxIn .24s ease both;
+}
+@keyframes csMaxIn{from{opacity:0}to{opacity:1}}
+@media (min-width:760px){
+  .code-studio[data-max="1"]{
+    inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(1440px,95vw);height:min(960px,90vh);
+    border-radius:22px;border:1px solid rgba(46,230,255,.34);
+    animation:csMaxInD .26s cubic-bezier(.3,1.2,.5,1) both;
+  }
+}
+@keyframes csMaxInD{
+  from{opacity:0;transform:translate(-50%,-48%) scale(.985)}
+  to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+}
+.code-studio[data-max="1"] .cs-head{padding:12px 16px}
+.code-studio[data-max="1"] .cs-tabs{padding:10px 16px 0}
+.code-studio[data-max="1"] .cs-tabs button{font-size:12px;padding:8px 14px}
+.code-studio[data-max="1"] .cs-body{overflow:hidden;padding:12px 16px 0}
+.code-studio[data-max="1"] .cs-pane{height:100%}
+.code-studio[data-max="1"] .cs-editor{flex:1 1 auto;height:auto;min-height:0;resize:none;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:break-word}
+.code-studio[data-max="1"] .cs-frame{flex:1 1 auto;height:auto;min-height:0}
+.code-studio[data-max="1"] .cs-gh{max-height:none;flex:1 1 auto}
+.code-studio[data-max="1"] .cs-foot{padding:12px 16px}
+.code-studio[data-max="1"] .cs-btn{font-size:12px;padding:9px 14px}
+.code-studio[data-max="1"] .cs-stats{font-size:10px}
+.code-studio[data-max="1"] .cs-tag{font-size:10px;letter-spacing:.2em;padding:4px 9px}
+.code-studio[data-max="1"] .cs-file{font-size:12px}
+.code-studio[data-max="1"][data-tab="both"] .cs-body{grid-template-rows:minmax(0,1fr);align-content:stretch}
+@media (max-width:899px){
+  .code-studio[data-max="1"][data-tab="both"] .cs-body{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+}
+@media (max-width:759px){
+  .code-studio[data-max="1"] .cs-head{padding-top:calc(12px + env(safe-area-inset-top))}
+  .code-studio[data-max="1"] .cs-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+}
+
 @media (max-width:860px){
   .code-studio[data-open="1"] ~ .quick,
   .code-studio[data-open="1"] ~ .cmd-guide{display:none}
-  .cs-editor{height:clamp(120px,22vh,200px)}
-  .cs-frame{height:clamp(160px,30vh,260px)}
-  .code-studio{max-height:min(62vh,420px)}
+  .cs-editor{height:clamp(150px,24vh,220px)}
+  .cs-frame{height:clamp(180px,32vh,280px)}
+  .code-studio{max-height:min(72vh,520px)}
 }
 @media (max-width:560px){
   .code-studio{margin:6px 12px 0}
-  .cs-tabs button{font-size:9px;padding:4px 6px}
-  .cs-close{padding:4px 6px}
+  .cs-head{gap:6px;padding:9px 10px}
+  .cs-meta{display:none}
+  .cs-tabs{padding:7px 10px 0}
+  .cs-tabs button{font-size:9.5px;padding:6px 7px}
+  .cs-body{padding:9px 10px 0}
+  .cs-foot{padding:9px 10px}
+  .cs-max-btn{font-size:10.5px;padding:7px 9px}
 }
 
 </style>
 </head>
-<body data-state="idle" data-pwa="1">
+<body data-state="idle" data-pwa="1" data-ver="2.3">
 <noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;text-align:center;background:#05060b;color:#e9eefc;font-family:sans-serif;line-height:1.7">이 보이스 스튜디오는 자바스크립트가 필요합니다.<br>브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</div></noscript>
+<div class="cs-back" id="csBack" hidden aria-hidden="true"></div>
 <div class="app">
   <header class="topbar">
     <div class="brand">
@@ -1265,17 +1361,26 @@ body[data-studio="1"] .agent-body{max-height:min(176px,24vh);overflow:auto}
           <div class="agent-body" id="agentBody"></div>
         </section>
 
-        <section class="code-studio" id="codeStudio" data-open="0" data-tab="code" aria-label="코드 스튜디오">
+        <!-- v2.3 — 하나의 박스: 헤더(제목·상태·액션) + 탭 + 본문 + 푸터 / ⛶ 큰 창으로 -->
+        <section class="code-studio" id="codeStudio" data-open="0" data-tab="code" data-max="0" aria-label="코드 스튜디오">
           <div class="cs-head">
-            <span class="cs-tag"><span aria-hidden="true">💻</span> CODE STUDIO</span>
-            <span class="cs-file" id="csFile">index.html</span>
-            <span class="cs-meta" id="csMeta">HTML · 0줄</span>
-            <div class="cs-tabs" id="csTabs" role="tablist">
-              <button type="button" id="csTabCode" data-cstab="code" class="on" role="tab">코드</button>
-              <button type="button" id="csTabRun" data-cstab="run" role="tab">▶ 실행 미리보기</button>
-              <button type="button" id="csTabGh" data-cstab="gh" role="tab">🐙 GitHub 저장</button>
+            <div class="cs-id">
+              <span class="cs-tag"><span aria-hidden="true">💻</span> CODE STUDIO</span>
+              <span class="cs-file" id="csFile">index.html</span>
+              <span class="cs-meta" id="csMeta">HTML · 0줄</span>
             </div>
-            <button class="cs-close" id="csClose" type="button" aria-label="코드 스튜디오 닫기">닫기</button>
+            <div class="cs-actions">
+              <button class="cs-max-btn" id="csMax" type="button" aria-pressed="false" title="큰 창으로 열기 (ESC 로 돌아오기)">
+                <span class="ico" aria-hidden="true">⛶</span><span id="csMaxLabel">큰 창으로</span>
+              </button>
+              <button class="cs-close" id="csClose" type="button" aria-label="코드 스튜디오 닫기" title="닫기">✕</button>
+            </div>
+          </div>
+          <div class="cs-tabs" id="csTabs" role="tablist" aria-label="코드 스튜디오 보기 전환">
+            <button type="button" id="csTabCode" data-cstab="code" class="on" role="tab" aria-selected="true">📝 코드</button>
+            <button type="button" id="csTabRun" data-cstab="run" role="tab" aria-selected="false">▶ 실행 화면</button>
+            <button type="button" id="csTabBoth" data-cstab="both" role="tab" aria-selected="false">🪟 둘 다</button>
+            <button type="button" id="csTabGh" data-cstab="gh" role="tab" aria-selected="false">🐙 GitHub</button>
           </div>
           <div class="cs-body">
             <div class="cs-pane" id="csPaneCode" data-pane="code">
@@ -1302,8 +1407,8 @@ body[data-studio="1"] .agent-body{max-height:min(176px,24vh);overflow:auto}
             </div>
           </div>
           <div class="cs-foot">
-            <button class="cs-btn" id="csCopy" type="button">📋 코드 복사</button>
-            <button class="cs-btn" id="csSave" type="button">💾 파일 저장</button>
+            <button class="cs-btn" id="csCopy" type="button">📋 복사</button>
+            <button class="cs-btn" id="csSave" type="button">💾 저장</button>
             <button class="cs-btn" id="csRun" type="button">▶ 실행</button>
             <button class="cs-btn acc" id="csGh" type="button">🐙 GitHub에 저장</button>
             <span class="cs-stats" id="csStats">0줄</span>
@@ -7878,9 +7983,10 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   /* 음성으로 만든 코드를 담아 두는 편집기 + 즉시 실행 미리보기. */
   var LS_CODE = "vls.code.v1";
   var studio = {
-    open: false, tab: "code", lang: "html", code: "", filename: "index.html",
+    open: false, tab: "code", max: false, lang: "html", code: "", filename: "index.html",
     title: "", kind: "", mode: "", source: "demo", state: null, dirty: false
   };
+  var csHome = null;      /* 큰 창에서 돌아올 때 박스가 들어갈 무대 자리 */
   var previewTimer = null;
 
   function saveStudio() {
@@ -7916,6 +8022,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   function csTabBtn(el, name) {
     if (!el) { return; }
     el.className = studio.tab === name ? "on" : "";
+    try { el.setAttribute("aria-selected", studio.tab === name ? "true" : "false"); } catch (e) {}
   }
 
   function paintStudio() {
@@ -7923,6 +8030,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     if (!panel) { return; }
     panel.setAttribute("data-open", studio.open ? "1" : "0");
     panel.setAttribute("data-tab", studio.tab);
+    panel.setAttribute("data-max", studio.max ? "1" : "0");
     var st = L.CODE.stats(studio.code, studio.lang);
     var ed = $("csEditor");
     if (ed && ed.value !== studio.code) { ed.value = studio.code; }
@@ -7932,14 +8040,26 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     if ($("csStats")) { $("csStats").textContent = st.lines + "줄 · " + L.AGENT.commas(st.chars) + "자"; }
     csTabBtn($("csTabCode"), "code");
     csTabBtn($("csTabRun"), "run");
+    csTabBtn($("csTabBoth"), "both");
     csTabBtn($("csTabGh"), "gh");
-    if ($("csPaneCode")) { $("csPaneCode").hidden = studio.tab !== "code"; }
-    if ($("csPaneRun")) { $("csPaneRun").hidden = studio.tab !== "run"; }
+    var showCode = studio.tab === "code" || studio.tab === "both";
+    var showRun = studio.tab === "run" || studio.tab === "both";
+    if ($("csPaneCode")) { $("csPaneCode").hidden = !showCode; }
+    if ($("csPaneRun")) { $("csPaneRun").hidden = !showRun; }
     if ($("csPaneGh")) { $("csPaneGh").hidden = studio.tab !== "gh"; }
     if ($("codeStudioBtn")) {
       $("codeStudioBtn").className = "chip code-chip" + (studio.open ? " on" : "");
     }
-    try { document.body.setAttribute("data-studio", studio.open ? "1" : "0"); } catch (e) {}
+    if ($("csMax")) {
+      $("csMax").setAttribute("aria-pressed", studio.max ? "true" : "false");
+      $("csMax").title = studio.max ? "원래 화면으로 돌아가기 (ESC)" : "큰 창으로 열기 (ESC 로 돌아오기)";
+    }
+    if ($("csMaxLabel")) { $("csMaxLabel").textContent = studio.max ? "축소" : "큰 창으로"; }
+    if ($("csBack")) { $("csBack").hidden = !(studio.open && studio.max); }
+    try {
+      document.body.setAttribute("data-studio", studio.open ? "1" : "0");
+      document.body.setAttribute("data-csmax", (studio.open && studio.max) ? "1" : "0");
+    } catch (e) {}
   }
 
   /* 실행 미리보기 — sandbox="allow-scripts" iframe 에 srcdoc 로 넣는다 */
@@ -7971,25 +8091,79 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   }
 
   function setCodeTab(tab) {
-    if (tab !== "code" && tab !== "run" && tab !== "gh") { return; }
+    if (tab !== "code" && tab !== "run" && tab !== "both" && tab !== "gh") { return; }
     studio.tab = tab;
     paintStudio();
-    if (tab === "run") {
+    if (tab === "run" || tab === "both") {
       if (previewTimer) { clearTimeout(previewTimer); previewTimer = null; }
       loadPreview();
-      toast("▶ 실행 미리보기 · 방금 만든 앱을 그 자리에서 눌러 보세요");
+      if (tab === "run") { toast("▶ 실행 미리보기 · 방금 만든 앱을 그 자리에서 눌러 보세요"); }
     }
   }
 
   function openCodeStudio(on) {
     studio.open = on !== false;
+    if (!studio.open && studio.max) { csMaxOpen(false); }
     paintStudio();
-    if (studio.open) {
+    if (studio.open && !studio.max) {
       /* 열린 패널이 화면 밖이면 가까이로 끌어온다 */
       setTimeout(function () {
         var panel = $("codeStudio");
         if (panel && panel.scrollIntoView) { try { panel.scrollIntoView({ block: "nearest" }); } catch (e) {} }
       }, 80);
+    }
+  }
+
+  /* ---------- ⛶ 큰 창 모드 (v2.3) ----------
+     박스 하나를 통째로 화면 대부분(모바일은 전체 화면)으로 옮겨 크게 본다.
+     무대에 남겨 둔 자리(csHome)로 되돌릴 때까지 id·이벤트·입력값·미리보기가
+     그대로 살아 있으므로, 큰 창 안에서 코드 수정·실행·복사·저장이 모두 된다. */
+  function csMaxPulse() {
+    var panel = $("codeStudio");
+    if (!panel || studio.max) { return; }
+    panel.setAttribute("data-fresh", "1");
+    setTimeout(function () {
+      var p = $("codeStudio");
+      if (p) { p.removeAttribute("data-fresh"); }
+    }, 6400);
+  }
+
+  function csMaxOpen(on) {
+    var panel = $("codeStudio");
+    if (!panel) { return; }
+    var want = on !== false;
+    var isMax = panel.getAttribute("data-max") === "1";
+    if (want === isMax) { paintStudio(); return; }
+    if (want) {
+      if (!csHome) {
+        csHome = document.createElement("div");
+        csHome.className = "cs-home";
+        csHome.setAttribute("aria-hidden", "true");
+      }
+      if (panel.parentNode) { panel.parentNode.insertBefore(csHome, panel); }
+      document.body.appendChild(panel);
+      studio.max = true;
+      studio.open = true;
+      panel.removeAttribute("data-fresh");
+      paintStudio();
+      if (studio.tab === "run" || studio.tab === "both") { loadPreview(); }
+      toast("⛶ 큰 창 · ESC 또는 축소를 누르면 원래 화면으로 돌아갑니다");
+      var fine = false;
+      try { fine = !!(window.matchMedia && window.matchMedia("(pointer:fine)").matches); } catch (e) {}
+      if (fine) {
+        setTimeout(function () {
+          var ed = $("csEditor");
+          if (ed && studio.tab !== "run") { try { ed.focus({ preventScroll: true }); } catch (e2) {} }
+        }, 220);
+      }
+    } else {
+      if (csHome && csHome.parentNode) { csHome.parentNode.replaceChild(panel, csHome); }
+      studio.max = false;
+      paintStudio();
+      setTimeout(function () {
+        var p = $("codeStudio");
+        if (p && p.scrollIntoView) { try { p.scrollIntoView({ block: "nearest" }); } catch (e) {} }
+      }, 70);
     }
   }
 
@@ -8032,6 +8206,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     fillStudio(res);
     openCodeStudio(true);
     setCodeTab("code");
+    csMaxPulse();
     var st = L.CODE.stats(studio.code, studio.lang);
     var isPy = studio.lang === "python";
     var label = res.label || (isPy ? "파이썬 코드" : "웹앱");
@@ -8062,6 +8237,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       code: ex.code, filename: L.CODE.fileFor(ex.lang, "landing"), label: "코드"
     });
     openCodeStudio(true);
+    csMaxPulse();
     var prose = ex.prose || "";
     prose = prose.replace(/^(코드입니다|여기 있습니다)[.!]?\s*/i, "");
     if (prose.length < 12) {
@@ -8187,11 +8363,18 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     if ($("csClose")) {
       $("csClose").addEventListener("click", function () { openCodeStudio(false); });
     }
+    if ($("csMax")) {
+      $("csMax").addEventListener("click", function () { csMaxOpen(!studio.max); });
+    }
+    if ($("csBack")) {
+      $("csBack").addEventListener("click", function () { csMaxOpen(false); });
+    }
     function tabHandler(name) {
       return function () { setCodeTab(name); };
     }
     if ($("csTabCode")) { $("csTabCode").addEventListener("click", tabHandler("code")); }
     if ($("csTabRun")) { $("csTabRun").addEventListener("click", tabHandler("run")); }
+    if ($("csTabBoth")) { $("csTabBoth").addEventListener("click", tabHandler("both")); }
     if ($("csTabGh")) { $("csTabGh").addEventListener("click", tabHandler("gh")); }
     if ($("csEditor")) {
       $("csEditor").addEventListener("input", function () {
@@ -8199,7 +8382,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
         studio.dirty = true;
         paintStudio();
         saveStudio();
-        if (studio.tab === "run") {
+        if (studio.tab === "run" || studio.tab === "both") {
           if (previewTimer) { clearTimeout(previewTimer); }
           previewTimer = setTimeout(loadPreview, 600);
         }
@@ -8670,6 +8853,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
       var typing = tag === "input" || tag === "textarea" || tag === "select";
       if (e.key === "Escape") {
+        var csP = $("codeStudio");
+        if (csP && csP.getAttribute("data-max") === "1") { csMaxOpen(false); return; }
         closeSettings();
         closeDrawer();
         closeMcpHub();
