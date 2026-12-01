@@ -587,6 +587,11 @@ body[data-state="thinking"] .viz-core{box-shadow:0 0 0 1px rgba(123,92,255,.34),
 @media (max-width:1180px){
   .brand-sub{font-size:9px}
 }
+@media (max-width:1080px){
+  /* 상단 칩이 넘치지 않게 시계·TTS 칩을 먼저 접는다 */
+  .clock{display:none}
+  #ttsChip{display:none}
+}
 @media (max-width:980px){
   .brand-sub{display:none}
   .clock{display:none}
@@ -667,7 +672,11 @@ body[data-state="thinking"] .viz-core{box-shadow:0 0 0 1px rgba(123,92,255,.34),
   .viz{height:104px}
 }
 
-@media (max-height:760px){
+@media (max-height:820px){
+  /* 낮은 화면에서는 명령어 예시 줄을 접고 바로 쓰는 칩만 남긴다 */
+  .cmd-guide{display:none}
+}
+@media (max-height:740px){
   .quick{display:none}
 }
 
