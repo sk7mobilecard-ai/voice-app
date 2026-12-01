@@ -1460,11 +1460,17 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
   .llm-max .agent-body{max-height:min(220px,30vh)}
 }
 @media (max-width:560px){
-  .llm-head{margin:6px 12px 0;padding:6px 9px;gap:6px;border-radius:11px}
+  .llm-head{margin:6px 12px 0;padding:5px 8px;gap:6px;border-radius:11px}
   .llm-head .llm-sub{display:none}
   .llm-head .llm-tag{font-size:8px;letter-spacing:.1em;padding:3px 5px}
   .llm-head .llm-state{font-size:8px;padding:2px 5px}
-  .llm-head .cs-max-btn{font-size:10.5px;padding:6px 9px}
+  .llm-head .cs-max-btn{font-size:10.5px;padding:5px 9px}
+}
+/* 아주 작은 화면(높이 720px 이하) — 무대가 넘치면 잘리는 대신 스크롤된다 */
+@media (max-height:720px){
+  .stage{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+  .stage::-webkit-scrollbar{width:6px}
+  .stage::-webkit-scrollbar-thumb{background:rgba(46,230,255,.24);border-radius:6px}
 }
 
 </style>
