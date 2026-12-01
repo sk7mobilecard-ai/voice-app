@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05060b">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="스무 명의 AI 목소리와 대화하고, 말로 명령하면 계획·도구 선택·실행 3단계로 일을 끝내는 보이스 에이전트. “계산기 웹앱 코드 짜 줘”라고 하면 음성 코딩 도우미가 코드를 만들고 그 자리에서 실행합니다. “하이 보이스” 호출어로 빅스비처럼 부르면 바로 실행합니다.">
+<meta name="description" content="스무 명의 AI 목소리와 대화하고, 입력한 명령을 계획·도구 선택·실행 3단계로 끝내는 보이스 에이전트. “계산기 웹앱 코드 짜 줘”라고 하면 코드 스튜디오가 코드를 만들고 그 자리에서 실행합니다. 남자 캐릭터는 남성 음성, 여자 캐릭터는 여성 음성으로 읽어 줍니다.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -768,7 +768,7 @@ body[data-state="speaking"] #orbArt{box-shadow:0 0 0 1px rgba(255,255,255,.28),0
 }
 
 /* ============================================================
-   AGENT · WAKE WORD (v2 — LLM + 에이전트 + 빅스비식 호출어)
+   AGENT · CONSOLE (v2 — LLM + 에이전트 + 코드 스튜디오)
    ============================================================ */
 
 /* ---------- top bar: mode toggle + timer chip ---------- */
@@ -941,30 +941,6 @@ body[data-state="speaking"] #orbArt{box-shadow:0 0 0 1px rgba(255,255,255,.28),0
   color:var(--dim-2);border:1px solid var(--line);border-radius:4px;padding:1px 3px;
 }
 
-@keyframes wakepulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.16);opacity:.75}}
-/* ---------- 호출어 상시 대기 배지 (v2.2) ---------- */
-.wake-banner{
-  display:none;align-items:center;gap:6px;margin:0 0 6px;padding:5px 9px;border-radius:9px;
-  font-size:10px;line-height:1.35;letter-spacing:.01em;color:#d9ffee;
-  border:1px solid rgba(109,255,184,.34);
-  background:linear-gradient(135deg,rgba(109,255,184,.13),rgba(46,230,255,.08));
-}
-.wake-banner.show{display:flex}
-.wake-banner b{font-weight:700;color:#fff}
-.wake-banner .wb-dot{
-  width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime);
-  flex:0 0 auto;animation:wakepulse 1.8s ease-in-out infinite;
-}
-.wake-banner.touch{color:#ffe9b8;border-color:rgba(255,207,92,.46);background:linear-gradient(135deg,rgba(255,207,92,.16),rgba(255,152,92,.1))}
-.wake-banner.touch .wb-dot{background:#ffcf5c;box-shadow:0 0 8px #ffcf5c;animation:none}
-body[data-wake="1"] .onair .dot{box-shadow:0 0 10px var(--lime)}
-.wake-presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.wake-presets button{
-  font-size:10.5px;padding:5px 9px;border-radius:999px;color:var(--dim);
-  border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.16s;
-}
-.wake-presets button:hover{color:var(--txt);border-color:var(--line-2);background:rgba(255,255,255,.07)}
-.wake-presets button.on{color:#04121a;background:linear-gradient(135deg,#8ef7ff,#2ee6ff);border-color:transparent;font-weight:700}
 
 /* ---------- responsive ---------- */
 @media (max-width:1180px){
@@ -1423,36 +1399,19 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
 }
 
 /* ============================================================
-   🧹 v2.5 — 마이크 · 핸즈프리 · 보이스(호출어) 버튼 제거
-   음성은 “하이 보이스” 상시 대기가 알아서 켜고 끄므로 화면에는
-   키보드 입력창 + 전송 버튼 + 얇은 상태 줄만 남긴다.
+   🧹 v2.5 · v2.6 — 화면에는 키보드 입력창 + 전송 버튼만
+   v2.5에서 마이크·핸즈프리·보이스 버튼을 걷어 냈고, v2.6에서
+   자동 마이크 상시 대기와 그 상태 줄까지 없앴다. 목소리는 화면의
+   캐릭터를 고르면 브라우저 TTS 가 성별에 맞춰 읽어 준다.
    ============================================================ */
 .console-top{justify-content:flex-end}
 .console-top .console-hint{flex:1 1 auto;min-width:0;text-align:left}
 .input-row{align-items:center}
-/* 상태 줄 — 버튼이 아니라 글자만 있는 작은 안내 */
-.wake-banner{
-  margin:0;padding:0 3px;border:0;background:none;border-radius:0;
-  font-size:10.5px;line-height:1.5;color:#9ef0cd;min-width:0;
-  white-space:normal;word-break:keep-all;
-}
-.wake-banner.show{display:flex;align-items:center}
-.wake-banner b{color:#eafff5}
-.wake-banner.touch{color:#ffd98a;border:0;background:none}
-.wake-banner.touch .wb-dot{background:#ffcf5c;box-shadow:0 0 8px #ffcf5c;animation:none}
-.wake-banner.idle{color:var(--dim-2)}
-.wake-banner.idle .wb-dot{background:var(--dim-2);box-shadow:none;animation:none}
-.wake-banner .wb-dot{width:5px;height:5px;margin-top:1px}
-/* 설정 모달 — 호출어 상시 대기는 스위치 대신 고정 표시 */
-.pill-static{
-  flex:0 0 auto;padding:4px 10px;border-radius:999px;white-space:nowrap;
-  font-size:10.5px;font-weight:700;letter-spacing:.02em;color:#d9ffee;
-  border:1px solid rgba(109,255,184,.36);
-  background:linear-gradient(135deg,rgba(109,255,184,.16),rgba(46,230,255,.1));
-}
+/* 설정 — 성별 음성 안내 줄 */
+#voiceGenderNote{margin:1px 0 2px}
 </style>
 </head>
-<body data-state="idle" data-pwa="1" data-ver="2.5">
+<body data-state="idle" data-pwa="1" data-ver="2.6">
 <noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;text-align:center;background:#05060b;color:#e9eefc;font-family:sans-serif;line-height:1.7">이 보이스 스튜디오는 자바스크립트가 필요합니다.<br>브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</div></noscript>
 <div class="cs-back" id="csBack" hidden aria-hidden="true"></div>
 <div class="lv-back" id="lvBack" hidden aria-hidden="true"></div>
@@ -1496,7 +1455,7 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
       <div class="brand-mark" aria-hidden="true"><div class="eq"><i></i><i></i><i></i><i></i><i></i></div></div>
       <div class="brand-text">
         <div class="brand-title">VOICE AGENT 20</div>
-        <div class="brand-sub">LLM · AGENT · WAKE WORD CONSOLE</div>
+        <div class="brand-sub">LLM · AGENT · CODE STUDIO CONSOLE</div>
       </div>
     </div>
     <div class="top-mid">
@@ -1670,7 +1629,7 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
 
         <div class="cmd-guide" id="cmdGuide">
           <div class="cmd-head">
-            <span class="cmd-label"><span aria-hidden="true">🎙️</span> 빅스비처럼 말해 보세요</span>
+            <span class="cmd-label">이렇게 입력해 보세요</span>
             <button class="cmd-toggle" id="cmdToggle" type="button" aria-expanded="true">명령어 예시</button>
           </div>
           <div class="cmd-chips" id="cmdChips"></div>
@@ -1690,14 +1649,10 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
           </button>
         </div>
         <div class="input-row">
-          <textarea id="input" rows="1" placeholder="메시지나 명령 — 예) 하이 보이스, 3분 타이머 맞춰줘" autocomplete="off" spellcheck="false"></textarea>
+          <textarea id="input" rows="1" placeholder="메시지나 명령 — 예) 3분 타이머 맞춰줘" autocomplete="off" spellcheck="false"></textarea>
           <button class="send-btn" id="sendBtn" title="보내기" aria-label="보내기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
           </button>
-        </div>
-        <div class="wake-banner" id="wakeBanner" role="status" aria-live="polite">
-          <span class="wb-dot" aria-hidden="true"></span>
-          <span id="wakeBannerText">🎙️ 하이 보이스 대기 중</span>
         </div>
       </div>
     </div>
@@ -1773,9 +1728,19 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
     <div class="sec">
       <div class="sec-label">VOICE ENGINE</div>
       <div class="field">
-        <div class="field-label"><span>기기 음성</span><span class="val" id="voiceCount">자동</span></div>
+        <div class="field-label"><span>기기 음성 (전체 공통)</span><span class="val" id="voiceCount">자동</span></div>
         <select class="inp" id="voiceSelect"><option value="auto">자동 (성별에 맞춰 선택)</option></select>
+        <div class="note">비워 두면 캐릭터 성별에 맞는 음성을 자동으로 고릅니다. 아래에서 남자·여자 음성을 직접 지정할 수도 있습니다.</div>
       </div>
+      <div class="field">
+        <div class="field-label"><span>남자 기본 음성</span><span class="val" id="voiceMaleState">자동</span></div>
+        <select class="inp" id="voiceMaleSelect"><option value="auto">자동 (남성 음성 우선)</option></select>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>여자 기본 음성</span><span class="val" id="voiceFemaleState">자동</span></div>
+        <select class="inp" id="voiceFemaleSelect"><option value="auto">자동 (여성 음성 우선)</option></select>
+      </div>
+      <div class="note" id="voiceGenderNote" hidden></div>
       <div class="field">
         <div class="field-label"><span>톤 보정 (pitch)</span><span class="val" id="pitchOffsetVal">0</span></div>
         <input class="slider" id="pitchOffset" type="range" min="-30" max="30" step="5" value="0">
@@ -1798,38 +1763,12 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
     </div>
 
     <div class="sec">
-      <div class="sec-label">WAKE WORD · 호출어</div>
-      <div class="field">
-        <div class="field-label"><span>호출어</span><span class="val" id="wakePresetHint">기본 “하이 보이스”</span></div>
-        <div class="inp-row">
-          <input class="inp" id="wakeInput" placeholder="예) 하이 보이스" autocomplete="off" spellcheck="false">
-          <button class="ghost-btn" id="wakeTest" type="button">테스트</button>
-        </div>
-        <div class="wake-presets" id="wakePresets">
-          <button type="button" data-wake="하이 보이스">하이 보이스</button>
-          <button type="button" data-wake="헤이 보이스">헤이 보이스</button>
-          <button type="button" data-wake="하이 에이전트">하이 에이전트</button>
-          <button type="button" data-wake="헤이 민준">헤이 민준</button>
-        </div>
-        <div class="note">호출어를 말하면 비프음과 함께 “네, 듣고 있어요!”라고 답하고 명령을 기다립니다. “하이 보이스, 깃허브 확인해줘”처럼 한 번에 말해도 됩니다. 이름(민준아·서연아)만 불러도 호출됩니다.</div>
-      </div>
-      <div class="switch-row">
-        <div class="switch-txt">호출어 상시 대기<small>앱을 열면 “하이 보이스” 대기가 바로 켜지고, 화면을 한 번 터치하면 마이크가 열립니다. 화면에서는 끄지 않습니다.</small></div>
-        <span class="pill-static" id="wakeAlwaysState">항상 켜짐</span>
-      </div>
-      <div class="switch-row">
-        <div class="switch-txt">호출 확인음 (비프)<small>호출어를 알아들었을 때 짧은 소리를 냅니다</small></div>
-        <button class="sw on" id="wakeBeepSwitch" aria-label="호출 확인음"></button>
-      </div>
-    </div>
-
-    <div class="sec">
       <div class="sec-label">SESSION</div>
       <div class="switch-row">
         <div class="switch-txt">대화 기록 남기기<small>끄면 이번 세션의 기록을 지웁니다</small></div>
         <button class="sw on" id="keepLogSwitch" aria-label="기록 남기기"></button>
       </div>
-      <div class="note">마이크는 브라우저의 음성 인식을 씁니다. Chrome(안드로이드)에서 가장 잘 동작합니다.</div>
+      <div class="note">목소리는 브라우저의 음성 합성(TTS)을 씁니다. Chrome(안드로이드)에서 가장 잘 동작합니다.</div>
       <div class="note">에이전트가 저장한 메모·할 일·일정은 이 브라우저(localStorage)에만 남고 서버로 보내지 않습니다.</div>
       <div class="note">스무 명의 초상화와 목소리는 AI가 만든 가상 인물입니다. 실존 인물과 무관합니다.</div>
     </div>
@@ -4968,9 +4907,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
 <script>
 /* =====================================================================
    AGENT — 계획 → 도구 선택 → 실행 3단계 파이프라인의 순수 로직과
-   빅스비식 호출어(웨이크워드) 문법, 내장 도구(장부·계산기·시간 해석).
-   DOM을 모르는 순수 함수만 두고 window.VLS.AGENT / window.VLS.WAKE 로
-   노출한다. 화면·음성은 ui.js가 맡는다.
+   내장 도구(장부·계산기·시간 해석)를 담는다. DOM을 모르는 순수 함수만
+   두고 window.VLS.AGENT 로 노출한다. 화면·음성은 ui.js가 맡는다.
    ===================================================================== */
 (function () {
   "use strict";
@@ -5772,66 +5710,9 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     return head + ": " + parts.join(" · ") + ".";
   }
 
-  /* ==================================================================
-     7. 호출어(웨이크워드) — “하이 보이스”, 커스텀 호출어, 캐릭터 이름
-     ================================================================== */
-  var WAKE_DEFAULT = "하이 보이스";
-  var WAKE_EXTRA = [
-    "하이 보이스", "헤이 보이스", "하이보이스", "헤이보이스",
-    "하이 에이전트", "헤이 에이전트", "하이에이전트", "헤이에이전트",
-    "하이 보이스야", "헤이 보이스야", "아이 보이스"
-  ];
-
-  function compact(s) {
-    return String(s == null ? "" : s).toLowerCase()
-      .replace(/[\s,.!?~'"“”‘’…·:;]/g, "");
-  }
-
-  /* 호출어 앞부분을 잘라내고 나머지 명령을 돌려준다 */
-  function cutPrefix(text, phrase) {
-    var pc = compact(phrase);
-    if (!pc) { return null; }
-    var n = 0, k = 0;
-    while (k < text.length && n < pc.length) {
-      var ch = text.charAt(k);
-      if (compact(ch) !== "") { n++; }
-      k++;
-    }
-    if (n < pc.length) { return null; }
-    return text.slice(k);
-  }
-
-  function wakeMatch(raw, phrase) {
-    var text = normalize(raw);
-    if (!text) { return { woke: false, rest: "" }; }
-    var c = compact(text);
-    var cands = [];
-    if (phrase) { cands.push(phrase); }
-    for (var i = 0; i < WAKE_EXTRA.length; i++) { cands.push(WAKE_EXTRA[i]); }
-    /* 긴 호출어를 먼저 맞춘다 (“하이 보이스야” > “하이 보이스”) */
-    cands.sort(function (a, b) { return compact(b).length - compact(a).length; });
-    for (var j = 0; j < cands.length; j++) {
-      var pc = compact(cands[j]);
-      if (!pc) { continue; }
-      var at = c.indexOf(pc);
-      if (at >= 0 && at <= 2) {
-        var rest = cutPrefix(text.replace(/^[\s,.!?~]+/, ""), cands[j]);
-        if (rest === null) { rest = ""; }
-        rest = rest.replace(/^[\s,.!?~\-–]+/, "");
-        if (/^(이야|야|아)\s*$/.test(rest)) { rest = ""; }
-        else { rest = rest.replace(/^(이야|야|아)\s+/, ""); }
-        return { woke: true, phrase: cands[j], rest: normalize(rest) };
-      }
-    }
-    var call = L.detectCall(text);
-    if (call && call.at === 0) {
-      return { woke: true, phrase: call.voice.name, voice: call.voice, rest: normalize(call.rest) };
-    }
-    return { woke: false, rest: "" };
-  }
 
   /* ==================================================================
-     8. 퀵 가이드 — 빅스비처럼 말할 수 있는 명령어 예시
+     8. 퀵 가이드 — 입력창에 넣어 볼 명령어 예시
      ================================================================== */
   var GUIDE = [
     { cmd: "계산기 웹앱 코드 짜 줘", label: "계산기 코드", tag: "코드" },
@@ -5878,17 +5759,9 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     },
     guide: GUIDE,
     modes: MODE_LABEL,
-    defaultWake: WAKE_DEFAULT,
-    wakeExtras: WAKE_EXTRA,
     commas: commas,
     josa: josa,
     round: round
-  };
-  window.VLS.WAKE = {
-    default: WAKE_DEFAULT,
-    extras: WAKE_EXTRA,
-    match: wakeMatch,
-    compact: compact
   };
   window.VSA_AGENT = window.VLS.AGENT;
 })();
@@ -5915,8 +5788,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     keys: {}, models: {},
     temperature: 0.8, autoSpeak: true, highlight: true, keepLog: true,
     pitchOffset: 0, rateOffset: 0, voiceName: "auto",
-    mode: "auto", wakePhrase: "하이 보이스", wakeBeep: true,
-    wakeOn: true, wakeAlways: true
+    mode: "auto", voiceMale: "auto", voiceFemale: "auto"
   };
 
   function providerKey() {
@@ -5935,12 +5807,10 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   var S = {
     voice: VOICES[0],
     gender: "male",
-    phase: "idle",           /* idle | listening | thinking | speaking */
+    phase: "idle",           /* idle | thinking | speaking */
     log: [],
-    rec: null,
-    recActive: false,
     utter: null,
-    busy: false,             /* 답변 생성·발화 중에는 핸즈프리 마이크를 열지 않는다 */
+    busy: false,             /* 답변을 만들거나 읽는 중 */
     spans: [],
     pulse: 0,
     level: 0.05,
@@ -5955,14 +5825,12 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   /* ----------------------------- storage ---------------------------- */
   function loadSettings() {
     var s = {};
-    var old = null;   /* 저장되어 있던 원본(업그레이드 판단용) */
     var k;
     for (k in DEFAULTS) { if (DEFAULTS.hasOwnProperty(k)) { s[k] = DEFAULTS[k]; } }
     try {
       var raw = localStorage.getItem(LS_SET);
       if (raw) {
         var o = JSON.parse(raw);
-        old = o;
         for (k in DEFAULTS) {
           if (DEFAULTS.hasOwnProperty(k) && o.hasOwnProperty(k)) {
             s[k] = (k === "keys" || k === "models") ? (o[k] || {}) : o[k];
@@ -5973,14 +5841,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     } catch (e) {}
     if (!s.keys) { s.keys = {}; }
     if (!s.models) { s.models = {}; }
-    /* v2.2 — 호출어 “하이 보이스” 기본 ON으로 올리는 1회 업그레이드.
-       예전 저장값에 꺼짐(false)이 남아 있어도 처음 한 번은 켜짐으로 시작하고,
-       그 뒤 사용자가 직접 끄면 그 선택(wakeOn:false)은 그대로 지킨다. */
-    if (!old || old.wakeAlways !== true) {
-      s.wakeOn = true;
-      s.wakeAlways = true;
-      try { localStorage.setItem(LS_SET, JSON.stringify(s)); } catch (e) {}
-    }
     return s;
   }
   function saveSettings() {
@@ -6109,7 +5969,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       meta.textContent = (p === "speaking" ? "ON AIR" : p === "listening" ? "MIC LIVE" : "READY");
     }
     syncLlmState();
-    wakeSyncBanner();
   }
 
   function placeholder() {
@@ -6179,61 +6038,135 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   var synth = window.speechSynthesis || null;
   var koVoices = [];
 
+  /* ---- 성별 음성 분리 (v2.6) --------------------------------------
+     getVoices() 는 성별을 따로 알려 주지 않는다. 이름과 voiceURI 의
+     키워드로 남성/여성 음성을 가려낸다. Microsoft(Minho·InJoon·Hyunsu·
+     Bongjin·Gookmin·JiMin·SunHi·SeoYeon·Heami), Google(kr-x-ism·
+     kr-x-koc 남성 / kr-x-kob·kr-x-kod 여성 · “한국의 남성/여성”),
+     Samsung·Android 계열(“남자/여자”, male/female) 이름을 모두 담았다. */
+  var MALE_VOICE_RE = /(남성|남자|male|(^|[^a-z])man([^a-z]|$)|minho|inseo|injoon|in-joon|hyunsu|hyun|bongjin|gookmin|taeho|jonghyun|seokjin|kr-x-ism|kr-x-koc)/i;
+  var FEMALE_VOICE_RE = /(여성|여자|female|woman|sunhi|seonhi|sunhee|jihye|jimin|seoyeon|heami|yuna|sora|nara|sujin|kr-x-kob|kr-x-kod)/i;
+
+  function voiceGenderOf(v) {
+    if (!v) { return null; }
+    var n = String(v.name || "") + " " + String(v.voiceURI || "");
+    if (FEMALE_VOICE_RE.test(n)) { return "female"; }
+    if (MALE_VOICE_RE.test(n)) { return "male"; }
+    return null;
+  }
+
+  function koVoicePool() {
+    if (!synth || !synth.getVoices) { return []; }
+    var all = synth.getVoices() || [];
+    var ko = all.filter(function (v) { return /^ko(-|_|$)/i.test(v.lang || ""); });
+    return ko.length ? ko : all;
+  }
+
+  function poolByGender(gender) {
+    var pool = koVoicePool(), out = [];
+    for (var i = 0; i < pool.length; i++) {
+      if (voiceGenderOf(pool[i]) === gender) { out.push(pool[i]); }
+    }
+    return out;
+  }
+
+  function maleVoiceCount() { return poolByGender("male").length; }
+  function femaleVoiceCount() { return poolByGender("female").length; }
+
+  function findVoiceByName(name) {
+    if (!name || name === "auto" || !synth || !synth.getVoices) { return null; }
+    var all = synth.getVoices() || [];
+    for (var i = 0; i < all.length; i++) { if (all[i].name === name) { return all[i]; } }
+    return null;
+  }
+
+  /* pitch 를 남자 캐릭터용 저음 대역(0.55~0.72)으로 눌러 준다 */
+  function malePitchBand(p) {
+    var lo = 0.55, hi = 0.72, srcLo = 0.72, srcHi = 1.20;
+    var x = (p - srcLo) / (srcHi - srcLo);
+    if (!isFinite(x)) { x = 0.5; }
+    x = x < 0 ? 0 : (x > 1 ? 1 : x);
+    return lo + x * (hi - lo);
+  }
+
+  function pickSynthVoice(ch) {
+    if (!synth || !synth.getVoices) { return null; }
+    var gender = (ch && ch.gender) ? ch.gender : S.gender;
+    var idx = (ch && ch.ch) ? (ch.ch - 1) : 0;
+    /* ① 설정에서 성별별로 직접 고른 음성 */
+    var pref = findVoiceByName(gender === "female" ? settings.voiceFemale : settings.voiceMale);
+    if (pref) { return pref; }
+    /* ② 전체 공통 음성을 골라 두었다면 그것 */
+    var shared = findVoiceByName(settings.voiceName);
+    if (shared) { return shared; }
+    /* ③ 이름 키워드로 성별에 맞는 음성 — 여러 개면 캐릭터마다 돌려 쓴다 */
+    var want = poolByGender(gender);
+    if (want.length) { return want[idx % want.length]; }
+    /* ④ 성별 음성이 없으면 있는 음성 + 저음/고음 보정으로 대신한다 */
+    var pool = koVoicePool();
+    if (!pool.length) { return null; }
+    return pool[idx % pool.length];
+  }
+
+  function voiceOptionLabel(v) {
+    var g = voiceGenderOf(v);
+    var mark = g === "male" ? " · 남성" : (g === "female" ? " · 여성" : "");
+    return v.name + " · " + v.lang + mark;
+  }
+
+  function fillVoiceSelect(id, cur, autoLabel) {
+    var sel = $(id);
+    if (!sel) { return; }
+    var html = '<option value="auto">' + autoLabel + '</option>';
+    for (var i = 0; i < koVoices.length; i++) {
+      html += '<option value="' + escapeHtml(koVoices[i].name) + '">' + escapeHtml(voiceOptionLabel(koVoices[i])) + '</option>';
+    }
+    if (!koVoices.length) {
+      html += '<option value="__none" disabled>설치된 한국어 음성이 없습니다</option>';
+    }
+    sel.innerHTML = html;
+    var exists = false;
+    for (var j = 0; j < koVoices.length; j++) { if (koVoices[j].name === cur) { exists = true; } }
+    sel.value = exists ? cur : "auto";
+  }
+
+  function updateVoiceGenderNote() {
+    var el = $("voiceGenderNote");
+    var mc = maleVoiceCount(), fc = femaleVoiceCount();
+    if ($("voiceMaleState")) { $("voiceMaleState").textContent = mc ? (mc + "개") : "저음 보정"; }
+    if ($("voiceFemaleState")) { $("voiceFemaleState").textContent = fc ? (fc + "개") : "자동"; }
+    if (!el) { return; }
+    el.hidden = false;
+    if (!koVoices.length) {
+      el.className = "note warn";
+      el.textContent = "기기에 한국어 음성이 없습니다. 브라우저·기기 설정에서 한국어 음성을 설치하면 캐릭터별 목소리가 납니다.";
+      return;
+    }
+    if (mc === 0) {
+      el.className = "note warn";
+      el.textContent = "기기에 한국어 남성 음성이 1개도 감지되지 않았습니다(현재 저음 보정 적용 중). 위 “남자 기본 음성”에서 설치된 음성을 직접 골라 보세요.";
+      return;
+    }
+    el.className = "note";
+    el.textContent = "남성 음성 " + mc + "개 · 여성 음성 " + fc + "개를 찾았습니다. 남자 캐릭터는 남성 음성으로 읽습니다.";
+  }
+
   function refreshVoices() {
     if (!synth || !synth.getVoices) { return; }
     var all = synth.getVoices() || [];
     koVoices = all.filter(function (v) { return /^ko/i.test(v.lang); });
-    var sel = $("voiceSelect");
-    if (sel) {
-      var cur = settings.voiceName || "auto";
-      var html = '<option value="auto">자동 (성별에 맞춰 선택)</option>';
-      for (var i = 0; i < koVoices.length; i++) {
-        var name = koVoices[i].name + " · " + koVoices[i].lang;
-        html += '<option value="' + escapeHtml(koVoices[i].name) + '">' + escapeHtml(name) + '</option>';
-      }
-      if (koVoices.length === 0) {
-        html += '<option value="__none" disabled>설치된 한국어 음성이 없습니다</option>';
-      }
-      sel.innerHTML = html;
-      var exists = false;
-      for (var j = 0; j < koVoices.length; j++) { if (koVoices[j].name === cur) { exists = true; } }
-      sel.value = exists ? cur : "auto";
-    }
+    fillVoiceSelect("voiceSelect", settings.voiceName || "auto", "자동 (성별에 맞춰 선택)");
+    fillVoiceSelect("voiceMaleSelect", settings.voiceMale || "auto", "자동 (남성 음성 우선)");
+    fillVoiceSelect("voiceFemaleSelect", settings.voiceFemale || "auto", "자동 (여성 음성 우선)");
     var cnt = $("voiceCount");
     if (cnt) { cnt.textContent = koVoices.length ? (koVoices.length + "개 감지") : "자동"; }
     var chip = $("ttsLabel");
     var dot = $("ttsDot");
     if (chip) { chip.textContent = koVoices.length ? "준비됨" : (synth ? "제한적" : "미지원"); }
     if (dot) { dot.className = "dot" + (koVoices.length ? "" : " warn"); }
+    updateVoiceGenderNote();
   }
 
-  function isFemaleName(n) {
-    return /(여|female|woman|유나|혜련|서윤|지민|수진|지우|하은|Sunny|Heami|Yuna|Sora|Nara|Sora|Google 한국의 여성|여성)/i.test(n);
-  }
-  function isMaleName(n) {
-    return /(남|male|man|인준|국|민호|InJoon|Gook|Minho|Google 한국의 남성|남성)/i.test(n);
-  }
-
-  function pickSynthVoice(gender) {
-    if (!synth || !synth.getVoices) { return null; }
-    if (settings.voiceName && settings.voiceName !== "auto") {
-      var all = synth.getVoices() || [];
-      for (var i = 0; i < all.length; i++) {
-        if (all[i].name === settings.voiceName) { return all[i]; }
-      }
-    }
-    var pool = koVoices.length ? koVoices : (synth.getVoices() || []);
-    if (!pool.length) { return null; }
-    var want = [];
-    for (var j = 0; j < pool.length; j++) {
-      var n = pool[j].name || "";
-      if (gender === "female" && isFemaleName(n)) { want.push(pool[j]); }
-      else if (gender === "male" && isMaleName(n)) { want.push(pool[j]); }
-    }
-    if (want.length) { return want[0]; }
-    if (pool.length > 1) { return pool[gender === "female" ? pool.length - 1 : 0]; }
-    return pool[0];
-  }
 
   function speak(text, force) {
     if (!text) { return; }
@@ -6249,24 +6182,27 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     var v = S.voice;
     var u = new SpeechSynthesisUtterance(String(text));
     u.lang = "ko-KR";
-    u.pitch = L.clamp(v.pitch + settings.pitchOffset / 100, 0.1, 2);
+    var sv = pickSynthVoice(v);
+    var pitch = v.pitch + settings.pitchOffset / 100;
+    if (v.gender === "male") {
+      /* 고른 음성이 남성 음성이 아니면(또는 남성 음성이 없으면) 저음 대역으로 낮춘다 */
+      pitch = (sv && voiceGenderOf(sv) === "male") ? Math.min(pitch, 1.0) : malePitchBand(pitch);
+    }
+    u.pitch = L.clamp(pitch, 0.1, 2);
     u.rate = L.clamp(v.rate + settings.rateOffset / 100, 0.5, 2);
     u.volume = 1;
-    var sv = pickSynthVoice(v.gender);
     if (sv) { u.voice = sv; }
     u.onstart = function () { S.utter = u; setPhase("speaking"); S.pulse = 1; };
     u.onboundary = function (e) { if (settings.highlight) { highlightAt(e.charIndex || 0); } S.pulse = 1; };
     u.onend = function () {
       if (S.utter && S.utter !== u) { return; }
       S.utter = null; S.busy = false; setPhase("idle"); clearCurrent();
-      if (hf.on) { hfArm(520); }
     };
     u.onerror = function (ev) {
       if (S.utter && S.utter !== u) { return; }
       S.utter = null;
       S.busy = false;
       setPhase("idle");
-      if (hf.on) { hfArm(520); }
       if (ev && ev.error && ev.error !== "interrupted" && ev.error !== "canceled") {
         if (!S.warnedTTS) {
           S.warnedTTS = true;
@@ -6298,7 +6234,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     S.utter = null;
     S.busy = false;
     setPhase("idle");
-    if (hf.on) { hfArm(420); }
   }
 
   /* ---------------------------- waveform ---------------------------- */
@@ -6545,30 +6480,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     autoGrow();
     stopSpeak();
 
-    /* ---- 호출어 게이트: 음성으로 들어온 말만 검사한다 ---- */
-    if (wake.on && !opts.typed) {
-      var w = L.WAKE.match(text, phrase());
-      if (w.woke) {
-        beep();
-        wake.awaiting = false;
-        clearAwait();
-        if (w.voice) { selectVoice(w.voice); }
-        if (w.rest && w.rest.length >= 2) {
-          toast("호출 확인 · " + (w.voice ? w.voice.name : "‘" + phrase() + "’"));
-          text = w.rest;
-        } else {
-          acknowledgeWake();
-          return;
-        }
-      } else if (wake.awaiting) {
-        wake.awaiting = false;
-        clearAwait();
-      } else {
-        wakeHeard(text);
-        return;
-      }
-    }
-
     addLog("user", null, text);
 
     /* explicit console commands — 코딩 요청은 “랜덤 뽑기 게임”처럼 겹치는 말이
@@ -6776,156 +6687,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     });
   }
 
-  /* ------------------------- speech recognition --------------------- */
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  function setupRecognition() {
-    if (!SR) {
-      /* v2.5 — 마이크 버튼이 없으므로 상태 줄에서만 알린다 */
-      wakeSyncBanner();
-      return;
-    }
-    var rec = new SR();
-    rec.lang = "ko-KR";
-    rec.interimResults = true;
-    rec.continuous = false;
-    rec.maxAlternatives = 1;
-
-    rec.onstart = function () {
-      S.recActive = true;
-      wake.live = true;
-      wake.needTouch = false;
-      wake.tries = 0;
-      wakeClearArm();
-      wakeSyncBanner();
-      setPhase("listening");
-      var meta = $("monitorMeta");
-      if (meta) {
-        meta.textContent = wake.on ? "WAKE · “" + phrase() + "” 대기" : "MIC LIVE · 말씀하세요";
-      }
-      var mt = $("monitorText");
-      mt.innerHTML = wake.on
-        ? '<span class="ph">“' + escapeHtml(phrase()) + '”라고 불러 보세요. 호출어와 명령을 한 번에 말해도 됩니다.</span>'
-        : '<span class="ph">듣고 있습니다… 말씀을 마치면 자동으로 전송됩니다.</span>';
-    };
-    rec.onresult = function (e) {
-      var interim = "", finalTxt = "";
-      for (var i = e.resultIndex; i < e.results.length; i++) {
-        var r = e.results[i];
-        if (r.isFinal) { finalTxt += r[0].transcript; } else { interim += r[0].transcript; }
-      }
-      if (interim) { $("input").value = interim; autoGrow(); }
-      if (finalTxt) {
-        S.busy = true;          /* 답변이 시작되기 전 120ms 사이에 다시 듣지 않도록 */
-        $("input").value = finalTxt;
-        setTimeout(function () { submit(finalTxt); }, 120);
-      }
-    };
-    rec.onerror = function (ev) {
-      S.recActive = false;
-      wake.live = false;
-      setPhase("idle");
-      var code = ev && ev.error ? ev.error : "";
-      if (code === "not-allowed" || code === "service-not-allowed") {
-        if (wake.on) {
-          /* 첫 제스처 전에는 마이크를 못 여는 브라우저 정책 → 터치 한 번이면 바로 켠다 */
-          wakeBlocked();
-        } else {
-          toast("마이크 권한이 필요합니다. 브라우저 주소창의 마이크 권한을 허용해 주세요.", true);
-        }
-      } else if (code === "no-speech") {
-        if (!wake.on) { toast("말소리가 들리지 않았습니다. 다시 시도해 주세요."); }
-      } else if (code === "network") {
-        if (!wake.on) { toast("음성 인식 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.", true); }
-      } else if (code !== "aborted") {
-        if (!wake.on) { toast("음성 인식 오류: " + code, true); }
-      }
-      if (wake.on) {
-        /* 상시 대기 중에는 스스로 다시 켠다 (권한 차단만 첫 터치를 기다린다) */
-        if (code !== "not-allowed" && code !== "service-not-allowed") { wakeBackoff(); }
-        wakeSyncBanner();
-      } else {
-        hfFatal(code);
-      }
-      if (!S.spans.length) { placeholder(); }
-    };
-    rec.onend = function () {
-      S.recActive = false;
-      wake.live = false;
-      if (S.phase === "listening") { setPhase("idle"); }
-      if (!$("input").value) { placeholder(); }
-      if (wake.on) {
-        /* 호출어 상시 대기: 한 번의 인식이 끝나면 곧바로 다시 연다 */
-        wakeSyncBanner();
-        if (!wake.needTouch) { wakeArm(wake.awaiting ? 260 : 650); }
-      } else if (hf.on) {
-        hfArm(650);
-      }
-    };
-    S.rec = rec;
-  }
-
-  /* --------------------- hands-free voice loop ---------------------- */
-  /* 토글을 켜 두면 한 번의 발화가 끝날 때마다 스스로 다시 듣습니다.
-     답변을 읽는 동안에는 마이크를 열지 않고, 오류·권한 거부·네트워크
-     실패에서는 스스로 꺼져 마이크가 계속 켜진 채 방치되지 않습니다. */
-  var hf = { on: false, timer: null };
-
-  function hfClear() {
-    if (hf.timer) { clearTimeout(hf.timer); hf.timer = null; }
-  }
-
-  function hfSyncButton() {
-    /* v2.5 — 핸즈프리 버튼은 화면에서 사라졌다. 상태만 body 에 남긴다. */
-    try { document.body.setAttribute("data-hf", hf.on ? "1" : "0"); } catch (e) {}
-  }
-
-  function hfArm(delay) {
-    if (!hf.on || !S.rec) { return; }
-    /* 호출어 상시 대기가 켜져 있으면 재시작은 wake 루프가 맡는다 */
-    if (wake.on) { wakeArm(delay); return; }
-    hfClear();
-    var wait = typeof delay === "number" ? delay : 700;
-    hf.timer = setTimeout(function () {
-      hf.timer = null;
-      if (!hf.on || S.recActive) { return; }
-      if (S.busy || S.phase === "thinking" || S.phase === "speaking") { hfArm(700); return; }
-      try { S.rec.start(); } catch (e) { hfArm(1400); }
-    }, wait);
-  }
-
-  function setHandsFree(on, quiet) {
-    var want = !!on && !!S.rec;
-    hf.on = want;
-    hfSyncButton();
-    if (!want) {
-      hfClear();
-      if (!quiet) { toast("음성 대기를 잠시 멈췄습니다."); }
-      return;
-    }
-    if (!quiet) {
-      toast("연속 음성 호출 켬 · “민준아”, “서연아”처럼 이름을 부르면 바로 응답합니다.");
-    }    stopSpeak();
-    if (!S.recActive) {
-      try { S.rec.start(); } catch (e) { hfArm(500); }
-    }
-  }
-
-  function hfFatal(code) {
-    if (!hf.on) { return; }
-    if (code !== "not-allowed" && code !== "service-not-allowed" &&
-        code !== "audio-capture" && code !== "network") {
-      /* no-speech / aborted 같은 일시 오류는 계속 대기 */
-      return;
-    }
-    var why = code === "network" ? "음성 인식 서버에 닿지 못했습니다"
-      : code === "audio-capture" ? "마이크를 찾지 못했습니다"
-      : "마이크 권한이 허용되지 않았습니다";
-    hf.on = false;
-    hfClear();
-    hfSyncButton();
-    toast("음성 인식을 다시 시작하지 못했습니다 · " + why, true);
-  }
 
   /* ---------------------------- PWA install ------------------------- */
   var installEvt = null;
@@ -7520,21 +7281,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     setSwitch("autoSpeakSwitch", settings.autoSpeak);
     setSwitch("highlightSwitch", settings.highlight);
     setSwitch("keepLogSwitch", settings.keepLog);
-    if ($("wakeAlwaysState")) { $("wakeAlwaysState").textContent = wake.on ? "항상 켜짐" : "꺼짐"; }
-    setSwitch("wakeBeepSwitch", settings.wakeBeep !== false);
-    if ($("wakeInput")) { $("wakeInput").value = settings.wakePhrase || L.AGENT.defaultWake; }
-    syncWakePresets();
     syncProviderFields();
     refreshVoices();
-  }
-
-  function syncWakePresets() {
-    var box = $("wakePresets");
-    if (!box) { return; }
-    var kids = box.children, p = phrase();
-    for (var i = 0; i < kids.length; i++) {
-      kids[i].className = kids[i].getAttribute("data-wake") === p ? "on" : "";
-    }
   }
 
   function setSwitch(id, on) {
@@ -7571,18 +7319,13 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     settings.autoSpeak = /on/.test($("autoSpeakSwitch").className);
     settings.highlight = /on/.test($("highlightSwitch").className);
     settings.keepLog = /on/.test($("keepLogSwitch").className);
-    settings.wakeBeep = /on/.test($("wakeBeepSwitch").className);
-    settings.wakeOn = wake.on;
-    settings.wakeAlways = true;
-    var wp = $("wakeInput") ? $("wakeInput").value.replace(/\s+/g, " ").trim() : "";
-    settings.wakePhrase = wp || L.AGENT.defaultWake;
     settings.voiceName = $("voiceSelect").value;
+    settings.voiceMale = $("voiceMaleSelect") ? $("voiceMaleSelect").value : "auto";
+    settings.voiceFemale = $("voiceFemaleSelect") ? $("voiceFemaleSelect").value : "auto";
     if (!settings.keepLog && S.log.length) { S.log = []; saveLog(); renderLog(); }
     saveSettings();
     syncProviderFields();
     syncAutoSpeakButton();
-    syncWake();
-    syncWakePresets();
     if (!settings.autoSpeak) { stopSpeak(); }
   }
 
@@ -7633,36 +7376,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     $("keepLogSwitch").addEventListener("click", function () {
       this.className = /on/.test(this.className) ? "sw" : "sw on";
     });
-    if ($("wakeBeepSwitch")) {
-      $("wakeBeepSwitch").addEventListener("click", function () {
-        this.className = /on/.test(this.className) ? "sw" : "sw on";
-      });
-    }
-    if ($("wakePresets")) {
-      $("wakePresets").addEventListener("click", function (e) {
-        var b = e.target.closest ? e.target.closest("[data-wake]") : null;
-        if (!b) { return; }
-        var w = b.getAttribute("data-wake");
-        $("wakeInput").value = w;
-        settings.wakePhrase = w;
-        saveSettings();
-        syncWake();
-        syncWakePresets();
-        toast("호출어를 “" + w + "”로 바꿨어요");
-      });
-    }
-    if ($("wakeTest")) {
-      $("wakeTest").addEventListener("click", function () {
-        var w = $("wakeInput").value.replace(/\s+/g, " ").trim() || L.AGENT.defaultWake;
-        settings.wakePhrase = w;
-        saveSettings();
-        syncWake();
-        syncWakePresets();
-        beep();
-        speak("네, 듣고 있어요! “" + w + "”라고 부르면 바로 대답할게요.", true);
-        toast("호출어 테스트 · " + w);
-      });
-    }
     $("saveSettings").addEventListener("click", function () {
       applySettingsFromForm();
       closeSettings();
@@ -7684,8 +7397,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       saveSettings();
       fillSettings();
       syncAutoSpeakButton();
-      setWakeMode(true, true);    /* 기본값 = 호출어 항상 켜짐 */
-      toast("설정을 기본값으로 되돌렸습니다 · 호출어 대기 켜짐");
+      toast("설정을 기본값으로 되돌렸습니다");
     });
     $("settingsOverlay").addEventListener("click", function (e) {
       if (e.target === this) { closeSettings(); }
@@ -7740,27 +7452,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     result: "", silent: false, fold: false, waitMsg: "", lastSay: ""
   };
   var timers = [], timerSeq = 0;
-  var wake = {
-    on: true,               /* 호출어 “하이 보이스” 상시 대기 (기본 ON) */
-    awaiting: false,        /* 호출 확인음 뒤 명령을 기다리는 중 */
-    timer: null,
-    heard: "",
-    live: false,            /* 지금 실제로 마이크가 열려 호출어를 듣고 있는가 */
-    needTouch: false,       /* 브라우저가 첫 제스처 전 마이크를 막은 상태 */
-    tries: 0,               /* 연속 재시작 실패 횟수 (백오프) */
-    armed: null,            /* 자동 재시작 예약 타이머 */
-    watchdog: null,         /* start()가 조용히 무시됐는지 살피는 타이머 */
-    gestureBound: false,    /* 첫 터치·클릭에서 바로 켜기 위한 리스너 등록 여부 */
-    gestured: false,        /* 사용자가 이미 화면을 만진 적이 있는가(권한 안내 구분용) */
-    speakPolls: 0,          /* 발화 중 대기 횟수 (발화가 멈춘 채 남았는지 판단) */
-    hfWasOn: false
-  };
-
-  function phrase() {
-    var p = settings.wakePhrase;
-    if (!p || !String(p).trim()) { p = L.AGENT.defaultWake; }
-    return String(p).trim();
-  }
 
   /* ------------------------------ render ---------------------------- */
   function agentIdleHtml() {
@@ -8804,11 +8495,10 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     if ($("timerLabel")) { $("timerLabel").textContent = L.AGENT.formatClock(left); }
   }
 
-  /* --------------------------- wake word ---------------------------- */
+  /* ------------------------- sound cue (timer) ---------------------- */
   var beepCtx = null;
 
   function beep(double) {
-    if (settings.wakeBeep === false) { return; }
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) { return; }
@@ -8833,238 +8523,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     } catch (e) {}
   }
 
-  function syncWake() {
-    /* v2.5 — 화면에 버튼이 없으므로 상태 줄과 설정 모달의 표시만 맞춘다 */
-    try { document.body.setAttribute("data-wake", wake.on ? "1" : "0"); } catch (e) {}
-    if ($("wakeAlwaysState")) { $("wakeAlwaysState").textContent = wake.on ? "항상 켜짐" : "꺼짐"; }
-    wakeSyncBanner();
-  }
-
-  /* ---- 호출어 상시 대기 루프 (v2.2) ---------------------------------
-     앱을 열면 곧바로 “하이 보이스” 대기를 켜고, 인식이 끝나면(onend)나
-     일시 오류(no-speech·network 등)로 끊기면 스스로 다시 연다. 답변을
-     읽거나 생각하는 동안(busy)에는 쉬었다가 끝나면 복귀한다.
-     안드로이드 크롬처럼 첫 제스처 전에는 마이크를 막는 브라우저에서는
-     안내 배지를 띄우고, 화면을 한 번 터치하는 순간 즉시 켠다. */
-  function wakeBanner(text, cls) {
-    var el = $("wakeBanner");
-    if (!el) { return; }
-    if (!text) {
-      el.className = "wake-banner";
-      el.setAttribute("aria-hidden", "true");
-      return;
-    }
-    el.className = "wake-banner show" + (cls ? " " + cls : "");
-    el.setAttribute("aria-hidden", "false");
-    var t = $("wakeBannerText");
-    if (t) { t.innerHTML = text; }
-  }
-
-  function wakeSyncBanner() {
-    if (!wake || !wake.on) { wakeBanner(""); return; }
-    if (!S.rec) {
-      wakeBanner("🎙️ 이 브라우저는 음성 인식을 지원하지 않습니다 · Chrome 권장", "touch");
-      return;
-    }
-    if (wake.needTouch) {
-      /* 아직 화면을 만진 적이 없으면 “한 번 터치” 안내, 이미 만졌는데도 막히면 권한 안내 */
-      wakeBanner(wake.gestured
-        ? "🎙️ 마이크 권한을 허용해 주세요 (자물쇠 → 마이크)"
-        : "👆 화면을 한 번 터치하면 마이크가 켜집니다", "touch");
-      return;
-    }
-    if (wake.live || S.recActive) {
-      wakeBanner("🎙️ <b>" + escapeHtml(phrase()) + "</b> 듣는 중 · 이름을 불러 보세요", "live");
-      return;
-    }
-    if (S.phase === "speaking" || S.phase === "thinking") {
-      wakeBanner(S.phase === "speaking" ? "🔊 답변을 읽는 중 · 끝나면 다시 들을게요"
-        : "🧠 답변을 만드는 중 · 끝나면 다시 들을게요", "idle");
-      return;
-    }
-    /* 인식이 잠깐 끝나 다시 여는 사이에도 같은 문구를 유지해 배지가 깜빡이지 않게 한다 */
-    wakeBanner("🎙️ <b>" + escapeHtml(phrase()) + "</b> 대기 중");
-  }
-
-  function wakeClearArm() {
-    if (wake.armed) { clearTimeout(wake.armed); wake.armed = null; }
-  }
-
-  function wakeArm(delay) {
-    if (!wake.on || !S.rec) { return; }
-    wakeClearArm();
-    var wait = typeof delay === "number" ? delay : 650;
-    wake.armed = setTimeout(function () {
-      wake.armed = null;
-      if (!wake.on || !S.rec || wake.needTouch || S.recActive) { return; }
-      if (S.busy || S.phase === "thinking" || S.phase === "speaking") {
-        /* 답변·발화가 끝났는데도 busy가 남아 있으면(음성 엔진 먹통) 대기를 되살린다.
-           생각하는 중(thinking)은 네트워크 대기가 길 수 있으므로 건드리지 않는다. */
-        wake.speakPolls++;
-        var ss = window.speechSynthesis;
-        var silent = !ss || (!ss.speaking && !ss.pending);
-        if (wake.speakPolls > 40 && S.phase !== "thinking" && silent) {
-          wake.speakPolls = 0;
-          S.busy = false;
-          setPhase("idle");
-          wakeStart();
-          return;
-        }
-        wakeArm(700);
-        return;
-      }
-      wake.speakPolls = 0;
-      wakeStart();
-    }, wait);
-  }
-
-  function wakeStart() {
-    if (!wake.on || !S.rec || S.recActive) { return false; }
-    try {
-      S.rec.start();
-      wakeWatchdog();
-      return true;
-    } catch (e) {
-      var msg = e && e.message ? String(e.message) : "";
-      if (/already started|already running/i.test(msg)) { return true; }
-      wakeBackoff();
-      return false;
-    }
-  }
-
-  function wakeBackoff() {
-    wake.tries = Math.min(wake.tries + 1, 6);
-    var waits = [800, 1500, 2500, 4000, 6000, 9000];
-    wakeArm(waits[wake.tries - 1]);
-  }
-
-  /* 브라우저가 첫 제스처 없이 마이크를 막았을 때: 안내 배지 + 터치 대기 */
-  function wakeBlocked() {
-    wake.needTouch = true;
-    wakeClearArm();
-    wakeSyncBanner();
-    syncWake();
-    wakeBindGesture();
-  }
-
-  function wakeBindGesture() {
-    if (wake.gestureBound) { return; }
-    wake.gestureBound = true;
-    wake._gesture = function () {
-      wake.gestured = true;
-      if (!wake.on || !wake.needTouch) { return; }
-      wake.needTouch = false;
-      wakeSyncBanner();
-      syncWake();
-      wakeStart();
-      wakeArm(700);
-    };
-    var events = ["pointerdown", "touchstart", "click", "keydown"];
-    for (var i = 0; i < events.length; i++) {
-      try { document.addEventListener(events[i], wake._gesture, true); } catch (e) {}
-    }
-  }
-
-  /* onend가 오지 않아 조용히 멈춘 경우에도 대기가 끊기지 않게 4초마다 살핀다 */
-  function wakeHeartbeat() {
-    setInterval(function () {
-      if (!wake.on || !S.rec || wake.needTouch || wake.armed) { return; }
-      if (S.recActive || S.busy || S.phase !== "idle") { return; }
-      wakeStart();
-      wakeArm(700);
-    }, 4000);
-  }
-
-  /* start()가 조용히 무시되어 시작도 오류도 없을 때 첫 터치 안내로 넘긴다 */
-  function wakeWatchdog() {
-    if (wake.watchdog) { clearTimeout(wake.watchdog); }
-    wake.watchdog = setTimeout(function () {
-      wake.watchdog = null;
-      if (!wake.on || wake.needTouch || wake.live || S.recActive) { return; }
-      if (S.busy || S.phase === "thinking" || S.phase === "speaking") { wakeArm(700); return; }
-      wakeBlocked();
-      wakeArm(1200);
-    }, 2800);
-  }
-
-  function clearAwait() {
-    if (wake.timer) { clearTimeout(wake.timer); wake.timer = null; }
-  }
-
-  function showWakeIdle() {
-    var meta = $("monitorMeta");
-    if (meta) { meta.textContent = "WAKE · “" + phrase() + "” 대기"; }
-    var mt = $("monitorText");
-    if (mt) {
-      mt.innerHTML = '<span class="sys">🎙️ WAKE WORD</span><span class="ph">“' + escapeHtml(phrase()) +
-        '”라고 불러 보세요. “' + escapeHtml(phrase()) + ', 깃허브 확인해줘”처럼 명령을 붙여도 됩니다.</span>';
-    }
-  }
-
-  function wakeHeard(heard) {
-    wake.heard = heard;
-    S.busy = false;
-    if (S.phase === "listening" || S.phase === "thinking") { setPhase("idle"); }
-    var meta = $("monitorMeta");
-    if (meta) { meta.textContent = "WAKE · “" + phrase() + "” 대기"; }
-    var mt = $("monitorText");
-    if (mt) {
-      mt.innerHTML = '<span class="sys">🎙️ WAKE WORD</span><span class="ph">호출어를 기다리는 중… 방금 들린 말 “' +
-        escapeHtml(String(heard).slice(0, 40)) + '”</span>';
-    }
-    if (hf.on) { hfArm(280); }
-  }
-
-  function acknowledgeWake() {
-    wake.awaiting = true;
-    clearAwait();
-    wake.until = Date.now() + 9000;
-    wake.timer = setTimeout(function () {
-      if (Date.now() >= wake.until) { wake.awaiting = false; }
-      wake.timer = null;
-    }, 9000);
-    var line = "네, 듣고 있어요!";
-    renderText(line);
-    speak(line, true);
-    var meta = $("monitorMeta");
-    if (meta) { meta.textContent = "WAKE · 명령 대기"; }
-    toast("호출 확인 · 이제 명령을 말해 주세요");
-  }
-
-  function setWakeMode(on, quiet) {
-    if (on && !S.rec) {
-      toast("이 브라우저는 음성 인식을 지원하지 않습니다. Chrome을 권장합니다.", true);
-      return;
-    }
-    var wasHf = hf.on;
-    wake.on = !!on;
-    settings.wakeOn = wake.on;      /* 사용자가 직접 고른 상태는 저장해 둔다 */
-    settings.wakeAlways = true;
-    saveSettings();
-    if (wake.on) {
-      wake.hfWasOn = wasHf;
-      setHandsFree(true, true);
-      showWakeIdle();
-      syncWake();
-      if (!quiet) {
-        beep();
-        toast("호출어 대기 켬 · “" + phrase() + "”라고 불러 보세요");
-      }
-      if (!S.recActive) { wakeStart(); }
-      wakeArm(600);
-    } else {
-      wake.awaiting = false;
-      wake.needTouch = false;
-      wake.live = false;
-      clearAwait();
-      wakeClearArm();
-      /* 호출어 대기가 켜서 열어 둔 마이크라면 함께 닫아 둔다 */
-      if (!wake.hfWasOn && hf.on) { setHandsFree(false, true); }
-      if (!hf.on && S.recActive) { try { S.rec.stop(); } catch (e) {} }
-      syncWake();
-      if (!quiet) { toast("호출어 대기를 껐습니다"); }
-    }
-  }
 
   /* ------------------------------ modes ----------------------------- */
   function syncMode() {
@@ -9260,7 +8718,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     renderMcpStatus();
     renderRecs([]);
     renderMcpHub();
-    setupRecognition();
     renderGuide();
     syncMode();
     agentRender();
@@ -9269,23 +8726,6 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     paintLlmView();
     syncTimerChip();
     setInterval(syncTimerChip, 1000);
-    /* v2.2 — “하이 보이스” 호출어 상시 대기: 앱을 열면 곧바로 켜진 상태로 시작한다.
-       사용자가 직접 끈 적이 있으면 저장된 settings.wakeOn=false 로 그 선택을 지킨다. */
-    /* v2.5 — 화면에서 끌 수 있는 버튼이 없으므로 “하이 보이스” 상시 대기는 늘 켜진다 */
-    wake.on = true;
-    settings.wakeOn = true;
-    hf.on = false;
-    syncWake();
-    hfSyncButton();
-    if (wake.on && S.rec) {
-      wake.hfWasOn = true;
-      setHandsFree(true, true);   /* 핸즈프리 루프를 켜고 첫 start()까지 시도한다 */
-      showWakeIdle();
-      wakeBindGesture();          /* 첫 터치·클릭이 오면 즉시 깨운다 */
-      wakeStart();                /* 로드 즉시 start() 시도 (이미 시작 중이면 무시) */
-      wakeArm(900);               /* 막히거나 끝나면 스스로 다시 시도 */
-      wakeHeartbeat();            /* onend가 오지 않아도 4초마다 대기를 되살린다 */
-    }
     bindInstall();
     registerSW();
     initWaves();
