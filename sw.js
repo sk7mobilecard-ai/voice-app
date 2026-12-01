@@ -1,8 +1,8 @@
 /* VOICE AGENT 20 — offline app shell.
    정적 자산은 캐시 우선, 화면(index.html)은 네트워크 우선으로 받아
    업데이트와 오프라인 실행을 동시에 만족시킵니다. */
-var VERSION = "2.6.0";
-var CACHE = "voice-agent-26-v" + VERSION;
+var VERSION = "2.7.0";
+var CACHE = "voice-agent-27-v" + VERSION;
 var PRECACHE = [
   "./",
   "./index.html",
@@ -32,7 +32,27 @@ var PRECACHE = [
   "./assets/avatars/narae-256.webp",
   "./assets/avatars/soyul-256.webp",
   "./assets/avatars/yuna-256.webp",
-  "./assets/avatars/byeolha-256.webp"
+  "./assets/avatars/byeolha-256.webp",
+  "./assets/voices/minjun.mp3",
+  "./assets/voices/taeo.mp3",
+  "./assets/voices/hajun.mp3",
+  "./assets/voices/dohyun.mp3",
+  "./assets/voices/seongho.mp3",
+  "./assets/voices/junseo.mp3",
+  "./assets/voices/jaehyun.mp3",
+  "./assets/voices/woojin.mp3",
+  "./assets/voices/minhyuk.mp3",
+  "./assets/voices/eunho.mp3",
+  "./assets/voices/seoyeon.mp3",
+  "./assets/voices/jiwoo.mp3",
+  "./assets/voices/haeun.mp3",
+  "./assets/voices/yujin.mp3",
+  "./assets/voices/sera.mp3",
+  "./assets/voices/dain.mp3",
+  "./assets/voices/narae.mp3",
+  "./assets/voices/soyul.mp3",
+  "./assets/voices/yuna.mp3",
+  "./assets/voices/byeolha.mp3"
 ];
 
 self.addEventListener("install", function (event) {

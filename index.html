@@ -1409,9 +1409,35 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
 .input-row{align-items:center}
 /* 설정 — 성별 음성 안내 줄 */
 #voiceGenderNote{margin:1px 0 2px}
+
+/* ============================================================
+   🎙️ v2.7 — 채널별 개별 음성 (남자 10 · 여자 10, 한 명 한 명 따로)
+   ============================================================ */
+.chv-list{display:flex;flex-direction:column;gap:9px;margin-top:10px;padding:1px 2px 2px 1px}
+.seg2{grid-template-columns:repeat(2,1fr)}
+.chv{border:1px solid rgba(120,180,255,.16);border-radius:14px;padding:9px 10px;background:rgba(12,20,36,.55)}
+.chv-top{display:flex;align-items:center;gap:9px}
+.chv-av{width:34px;height:34px;border-radius:10px;overflow:hidden;flex:0 0 auto;display:block;background:rgba(120,180,255,.12)}
+.chv-av img{width:100%;height:100%;object-fit:cover;display:block}
+.chv-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}
+.chv-t b{font-size:12.5px;color:#eef4ff;font-weight:700}
+.chv-t small{font-size:9.5px;color:var(--dim-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chv-t .chv-meta{font-size:9px;color:rgba(140,170,215,.78)}
+.chv-btns{display:flex;flex-direction:column;gap:5px;flex:0 0 auto}
+.chv-play{border:1px solid rgba(46,230,255,.38);background:rgba(46,230,255,.12);color:#c8f6ff;font-size:10px;font-weight:700;border-radius:9px;padding:6px 8px;cursor:pointer;white-space:nowrap;line-height:1.1}
+.chv-play:active{transform:scale(.97)}
+.chv-play.tts{border-color:rgba(160,200,255,.26);background:rgba(160,200,255,.07);color:#d6e4ff;font-weight:600}
+.chv-sel{margin-top:8px;font-size:11px}
+.chv-sl{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:7px}
+.chv-sl label{display:flex;flex-direction:column;gap:3px;font-size:9.5px;color:var(--dim-2)}
+.chv-sl label>span{display:flex;justify-content:space-between;gap:6px}
+.chv-sl b{color:#bfe9ff;font-weight:700;font-variant-numeric:tabular-nums}
+.chv-sl input[type=range]{width:100%;height:16px}
+.chv-foot{display:flex;gap:8px;margin-top:9px}
+.chv-note{font-size:9.5px;color:rgba(140,170,215,.8);margin-top:7px;line-height:1.55;word-break:keep-all}
 </style>
 </head>
-<body data-state="idle" data-pwa="1" data-ver="2.6">
+<body data-state="idle" data-pwa="1" data-ver="2.7">
 <noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;text-align:center;background:#05060b;color:#e9eefc;font-family:sans-serif;line-height:1.7">이 보이스 스튜디오는 자바스크립트가 필요합니다.<br>브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</div></noscript>
 <div class="cs-back" id="csBack" hidden aria-hidden="true"></div>
 <div class="lv-back" id="lvBack" hidden aria-hidden="true"></div>
@@ -1760,6 +1786,20 @@ body[data-state="speaking"] .lv-avatar{box-shadow:0 0 0 1px rgba(255,255,255,.3)
       <div class="modal-foot" style="padding:12px 0 0;justify-content:flex-start">
         <button class="btn ghost" id="testVoiceBtn" type="button">목소리 테스트</button>
       </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-label">채널별 개별 음성 · 20명 <span class="val" id="chVoiceCount">20</span></div>
+      <div class="note">남자 10명·여자 10명이 <b>한 명 한 명 다른 목소리</b>로 말합니다. 채널마다 기기 음성을 따로 고르고 음높이·속도를 맞춘 뒤 <b>[▶ 실제]</b>로 그 성우의 인사, <b>[♪ TTS]</b>로 기기 음성을 들어보세요.</div>
+      <div class="seg seg2" id="chVoiceTabs">
+        <button type="button" data-cg="male" class="on">남자 10</button>
+        <button type="button" data-cg="female">여자 10</button>
+      </div>
+      <div class="chv-list" id="chVoiceList"></div>
+      <div class="chv-foot">
+        <button class="btn ghost" id="chVoiceReset" type="button">20명 음성 모두 기본값으로</button>
+      </div>
+      <div class="chv-note">음높이·속도는 기기 TTS가 읽을 때 적용됩니다. [▶ 실제]는 이 앱에 들어 있는 성우 녹음이라 목소리 자체가 다릅니다.</div>
     </div>
 
     <div class="sec">
@@ -2833,6 +2873,65 @@ var VOICES = [
     mathLead: "조용히 계산해 봤어요."
   }
 ];
+
+
+/* =====================================================================
+   v2.7 — 20명 각각의 개별 음성 프로필 (개별 목소리 배정)
+   남자 10명이 "남자 기본 음성 1개"를 돌려 쓰지 않는다. 한 명 한 명
+   자기만의 음높이(pitch)·속도(rate)·AI 보이스(openai)·실제 성우 샘플
+   (assets/voices/{id}.mp3)을 갖는다. 기기 TTS 후보가 여러 개면 성별
+   풀에서 slot 순서로 서로 다른 음성을 먼저 배정한다.
+
+     · 남자: pitch 0.50(가장 낮은 태오) ~ 0.92(가장 밝은 하준), rate 0.84~1.14
+     · 여자: pitch 0.95(유진) ~ 1.42(하은),                   rate 0.88~1.16
+     · hz   : 실제 성우 샘플의 평균 음높이(Hz) — 카드/설정에 표시
+     · tone : 그 목소리의 결
+   ===================================================================== */
+var VOICE_PROFILES = {
+  /* ------------------------------ 남자 10 ------------------------------ */
+  taeo:    { pitch: 0.50, rate: 0.84, openai: "echo",   base: "en-AU-WilliamMultilingualNeural",  hz: 112, tone: "가라앉는 저음 다큐 톤" },
+  woojin:  { pitch: 0.56, rate: 0.90, openai: "onyx",   base: "fr-FR-RemyMultilingualNeural",     hz: 117, tone: "낮고 느린 심야 상담 톤" },
+  jaehyun: { pitch: 0.61, rate: 1.02, openai: "ballad", base: "en-US-AndrewMultilingualNeural",   hz: 126, tone: "단단한 중저음" },
+  dohyun:  { pitch: 0.66, rate: 0.95, openai: "ash",    base: "ko-KR-HyunsuMultilingualNeural",   hz: 126, tone: "차분한 강의 톤" },
+  seongho: { pitch: 0.71, rate: 1.00, openai: "verse",  base: "en-US-BrianMultilingualNeural",    hz: 129, tone: "든든한 형 톤" },
+  eunho:   { pitch: 0.76, rate: 0.88, openai: "fable",  base: "ko-KR-HyunsuMultilingualNeural",   hz: 139, tone: "나긋한 낭독 톤" },
+  junseo:  { pitch: 0.80, rate: 1.12, openai: "fable",  base: "en-US-BrianMultilingualNeural",    hz: 144, tone: "능청스러운 웃음 톤" },
+  minjun:  { pitch: 0.84, rate: 0.98, openai: "onyx",   base: "ko-KR-InJoonNeural",               hz: 149, tone: "또박또박한 뉴스 톤" },
+  minhyuk: { pitch: 0.88, rate: 1.14, openai: "ash",    base: "it-IT-GiuseppeMultilingualNeural", hz: 161, tone: "빠른 중계 톤" },
+  hajun:   { pitch: 0.92, rate: 1.08, openai: "echo",   base: "ko-KR-InJoonNeural",               hz: 182, tone: "밝게 튀는 라디오 톤" },
+  /* ------------------------------ 여자 10 ------------------------------ */
+  yujin:   { pitch: 0.95, rate: 0.88, openai: "coral",  base: "fr-FR-VivienneMultilingualNeural", hz: 165, tone: "낮게 가라앉는 명상 톤" },
+  dain:    { pitch: 1.02, rate: 0.94, openai: "sage",   base: "fr-FR-VivienneMultilingualNeural", hz: 186, tone: "따뜻한 상담 톤" },
+  seoyeon: { pitch: 1.08, rate: 1.06, openai: "nova",   base: "pt-BR-ThalitaMultilingualNeural",  hz: 190, tone: "또렷한 앵커 톤" },
+  narae:   { pitch: 1.12, rate: 1.14, openai: "shimmer",base: "ko-KR-SunHiNeural",                hz: 200, tone: "큰 소리 예능 톤" },
+  sera:    { pitch: 1.16, rate: 1.10, openai: "nova",   base: "en-US-EmmaMultilingualNeural",     hz: 200, tone: "차가운 비서 톤" },
+  jiwoo:   { pitch: 1.20, rate: 0.96, openai: "sage",   base: "pt-BR-ThalitaMultilingualNeural",  hz: 202, tone: "정겨운 언니 톤" },
+  byeolha: { pitch: 1.24, rate: 0.90, openai: "sage",   base: "en-US-EmmaMultilingualNeural",     hz: 209, tone: "젖은 밤 라디오 톤" },
+  soyul:   { pitch: 1.28, rate: 1.04, openai: "coral",  base: "pt-BR-ThalitaMultilingualNeural",  hz: 216, tone: "또랑또랑 해설 톤" },
+  yuna:    { pitch: 1.32, rate: 0.98, openai: "nova",   base: "en-US-AvaMultilingualNeural",      hz: 219, tone: "낮게 깔리는 탐정 톤" },
+  haeun:   { pitch: 1.42, rate: 1.16, openai: "shimmer",base: "ko-KR-SunHiNeural",                hz: 256, tone: "끝이 올라가는 아이돌 톤" }
+};
+
+/* 프로필을 VOICES 항목에 1:1로 붙인다(성별 안에서 slot 0~9 부여) */
+(function () {
+  var seen = { male: 0, female: 0 };
+  for (var i = 0; i < VOICES.length; i++) {
+    var v = VOICES[i], p = VOICE_PROFILES[v.id];
+    v.slot = seen[v.gender] || 0;
+    seen[v.gender] = v.slot + 1;
+    if (!p) { continue; }
+    v.pitch = p.pitch;
+    v.rate = p.rate;
+    v.openaiVoice = p.openai;
+    v.sampleBase = p.base;
+    v.sampleHz = p.hz;
+    v.tone = p.tone;
+    v.sample = "assets/voices/" + v.id + ".mp3";
+  }
+})();
+
+/* 단일 파일 빌드에서만 data URI 로 채워진다(PWA 패키지는 assets/voices/*.mp3 사용) */
+var VOICE_SAMPLES = {};
 
 /* =====================================================================
    AI PORTRAITS — 20 photorealistic portraits generated for this studio,
@@ -5788,7 +5887,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     keys: {}, models: {},
     temperature: 0.8, autoSpeak: true, highlight: true, keepLog: true,
     pitchOffset: 0, rateOffset: 0, voiceName: "auto",
-    mode: "auto", voiceMale: "auto", voiceFemale: "auto"
+    mode: "auto", voiceMale: "auto", voiceFemale: "auto",
+    chv: {}, chSample: true
   };
 
   function providerKey() {
@@ -5841,6 +5941,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     } catch (e) {}
     if (!s.keys) { s.keys = {}; }
     if (!s.models) { s.models = {}; }
+    if (!s.chv || typeof s.chv !== "object") { s.chv = {}; }
     return s;
   }
   function saveSettings() {
@@ -5885,8 +5986,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
         '<span class="v-av">' + avatarMarkup(v) + '</span>' +
         '<span class="v-mid"><span class="v-name">' + v.name + ' <span class="ch">CH' + padCh(v.ch) + '</span></span>' +
         '<span class="v-role">' + v.role + '</span></span>' +
-        '<span class="v-bars"><span class="v-bar"><i style="width:' + Math.round(v.pitch * 55) + '%"></i></span>' +
-        '<span class="v-bar"><i style="width:' + Math.round(v.rate * 55) + '%"></i></span></span>' +
+        '<span class="v-bars"><span class="v-bar"><i style="width:' + Math.round(30 + 70 * Math.max(0, Math.min(1, (v.pitch - (v.gender === "male" ? 0.50 : 0.95)) / (v.gender === "male" ? 0.42 : 0.47))) ) + '%"></i></span>' +
+        '<span class="v-bar"><i style="width:' + Math.round(30 + 70 * Math.max(0, Math.min(1, (v.rate - 0.84) / 0.32))) + '%"></i></span></span>' +
         '</button>';
     }
     grid.innerHTML = html;
@@ -6080,32 +6181,39 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     return null;
   }
 
-  /* pitch 를 남자 캐릭터용 저음 대역(0.55~0.72)으로 눌러 준다 */
+  /* 기기 음성에 남성 음성이 없을 때만 쓰는 보정.
+     v2.7 남자 캐릭터의 pitch 는 이미 0.50~0.92 저음 대역이므로
+     여성 음성 위에서도 그 대역(0.50~0.72)으로 눌러 준다. */
   function malePitchBand(p) {
-    var lo = 0.55, hi = 0.72, srcLo = 0.72, srcHi = 1.20;
-    var x = (p - srcLo) / (srcHi - srcLo);
+    var lo = 0.50, hi = 0.92, outLo = 0.50, outHi = 0.72;
+    var x = (p - lo) / (hi - lo);
     if (!isFinite(x)) { x = 0.5; }
     x = x < 0 ? 0 : (x > 1 ? 1 : x);
-    return lo + x * (hi - lo);
+    return outLo + x * (outHi - outLo);
   }
 
+  /* v2.7 — 캐릭터 한 명 한 명이 자기 음성을 갖는다.
+     ① 설정 > 채널별 개별 음성에서 이 채널에 직접 고른 기기 음성
+     ② 설정 > 남자/여자 기본 음성
+     ③ 전체 공통 음성
+     ④ 자동: 성별 풀에서 slot(성별 안 순번) 순서로 서로 다른 음성을 먼저 배정
+     ⑤ 성별 음성이 하나도 없으면 있는 음성 + 저음/고음 보정 */
   function pickSynthVoice(ch) {
     if (!synth || !synth.getVoices) { return null; }
     var gender = (ch && ch.gender) ? ch.gender : S.gender;
-    var idx = (ch && ch.ch) ? (ch.ch - 1) : 0;
-    /* ① 설정에서 성별별로 직접 고른 음성 */
-    var pref = findVoiceByName(gender === "female" ? settings.voiceFemale : settings.voiceMale);
+    var slot = (ch && typeof ch.slot === "number") ? ch.slot : ((ch && ch.ch) ? (ch.ch - 1) : 0);
+    var per = (ch && ch.id) ? (settings.chv && settings.chv[ch.id] ? settings.chv[ch.id].voice : "") : "";
+    var pref = findVoiceByName(per);
     if (pref) { return pref; }
-    /* ② 전체 공통 음성을 골라 두었다면 그것 */
+    pref = findVoiceByName(gender === "female" ? settings.voiceFemale : settings.voiceMale);
+    if (pref) { return pref; }
     var shared = findVoiceByName(settings.voiceName);
     if (shared) { return shared; }
-    /* ③ 이름 키워드로 성별에 맞는 음성 — 여러 개면 캐릭터마다 돌려 쓴다 */
     var want = poolByGender(gender);
-    if (want.length) { return want[idx % want.length]; }
-    /* ④ 성별 음성이 없으면 있는 음성 + 저음/고음 보정으로 대신한다 */
+    if (want.length) { return want[slot % want.length]; }
     var pool = koVoicePool();
     if (!pool.length) { return null; }
-    return pool[idx % pool.length];
+    return pool[slot % pool.length];
   }
 
   function voiceOptionLabel(v) {
@@ -6144,11 +6252,261 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     }
     if (mc === 0) {
       el.className = "note warn";
-      el.textContent = "기기에 한국어 남성 음성이 1개도 감지되지 않았습니다(현재 저음 보정 적용 중). 위 “남자 기본 음성”에서 설치된 음성을 직접 골라 보세요.";
+      el.textContent = "기기에 한국어 남성 음성이 1개도 감지되지 않았습니다(지금은 저음 보정으로 남자 10명을 구분해 읽습니다). 아래 채널별 개별 음성에서 설치된 음성을 직접 골라 보세요.";
       return;
     }
     el.className = "note";
-    el.textContent = "남성 음성 " + mc + "개 · 여성 음성 " + fc + "개를 찾았습니다. 남자 캐릭터는 남성 음성으로 읽습니다.";
+    el.textContent = "남성 음성 " + mc + "개 · 여성 음성 " + fc + "개를 찾았습니다. 남자 10명에게는 이 중 서로 다른 음성을 먼저 배정하고, 남는 인원은 음높이·속도와 실제 성우 샘플로 구분합니다.";
+  }
+
+
+  /* ===================================================================
+     v2.7 — 채널별 개별 음성: 프로필 · 실제 성우 샘플 · 설정 목록
+     =================================================================== */
+
+  function defaultProfile(v) {
+    var p = (window.VOICE_PROFILES && window.VOICE_PROFILES[v.id]) || {};
+    return {
+      pitch: (typeof p.pitch === "number") ? p.pitch : v.pitch,
+      rate: (typeof p.rate === "number") ? p.rate : v.rate,
+      openai: p.openai || "", base: p.base || "", hz: p.hz || 0, tone: p.tone || ""
+    };
+  }
+
+  /* 이 채널에 저장된 사용자 설정(없으면 빈 객체) */
+  function charOverride(v) {
+    return (settings.chv && settings.chv[v.id]) ? settings.chv[v.id] : {};
+  }
+
+  /* 실제로 발화에 쓰이는 값 = 사용자 설정 > 기본 프로필 */
+  function profileOf(v) {
+    var d = defaultProfile(v), o = charOverride(v);
+    return {
+      pitch: (typeof o.pitch === "number") ? o.pitch : d.pitch,
+      rate: (typeof o.rate === "number") ? o.rate : d.rate,
+      voice: o.voice || "",
+      openai: d.openai, base: d.base, hz: d.hz, tone: d.tone,
+      edited: (typeof o.pitch === "number") || (typeof o.rate === "number") || !!o.voice
+    };
+  }
+
+  function chvSet(id, key, value) {
+    if (!settings.chv) { settings.chv = {}; }
+    var o = settings.chv[id] || {};
+    if (value === "" || value === null) { delete o[key]; } else { o[key] = value; }
+    if (Object.keys(o).length) { settings.chv[id] = o; } else { delete settings.chv[id]; }
+    saveSettings();
+  }
+
+  /* ---------- 실제 성우 샘플 재생 ---------- */
+  function sampleSrcOf(v) {
+    if (window.VOICE_SAMPLES && window.VOICE_SAMPLES[v.id]) { return window.VOICE_SAMPLES[v.id]; }
+    return "assets/voices/" + v.id + ".mp3";
+  }
+
+  var sampleAudio = null, sampleSeq = 0;
+
+  function stopSample() {
+    if (!sampleAudio) { return; }
+    var a = sampleAudio;
+    sampleAudio = null;
+    try { a.pause(); } catch (e) {}
+    try { a.removeAttribute("src"); } catch (e) {}
+  }
+
+  function samplePlaying() { return !!sampleAudio; }
+
+  function playSample(v, onFail) {
+    if (typeof Audio !== "function") { if (onFail) { onFail(); } return; }
+    stopSample();
+    var seq = ++sampleSeq;
+    var a = new Audio();
+    var done = function (ok) {
+      if (seq !== sampleSeq) { return; }
+      if (!ok) {
+        sampleAudio = null;
+        if (onFail) { onFail(); }
+        return;
+      }
+      sampleAudio = a;
+      S.busy = true;
+      setPhase("speaking");
+      S.pulse = 1;
+    };
+    a.preload = "auto";
+    a.onerror = function () { if (seq === sampleSeq) { sampleAudio = null; if (onFail) { onFail(); } } };
+    a.onended = function () {
+      if (seq !== sampleSeq) { return; }
+      sampleAudio = null; S.busy = false; setPhase("idle");
+    };
+    a.src = sampleSrcOf(v);
+    var p;
+    try { p = a.play(); } catch (e) { p = null; }
+    if (p && typeof p.then === "function") {
+      p.then(function () { done(true); }, function () { done(false); });
+    } else {
+      done(true);
+    }
+  }
+
+  /* 설정 미리듣기 — 실제 성우 샘플 */
+  function previewSample(v) {
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    playSample(v, function () {
+      toast(v.name + " 실제 음성 파일을 읽지 못했습니다. 기기 TTS로 들려드립니다.", true);
+      speak(greetLineOf(v), true);
+    });
+  }
+
+  /* 설정 미리듣기 — 이 채널의 기기 TTS 설정(pitch/rate/voice) 그대로 */
+  function previewTts(v) {
+    stopSample();
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    var prev = S.voice;
+    S.voice = v;                      /* speak()가 이 채널 프로필로 읽도록 */
+    speak(v.name + "입니다. " + v.role + " 목소리로 인사드립니다.", true);
+    S.voice = prev;
+  }
+
+  /* ---------- 설정 모달: 20명 개별 음성 목록 ---------- */
+  var chvGender = "male";
+
+  function voiceOptionsHtml(cur, gender) {
+    var autoLabel = gender === "female" ? "자동 (여성 음성 자동 배정)" : "자동 (남성 음성 자동 배정)";
+    var html = '<option value="auto">' + autoLabel + "</option>";
+    for (var i = 0; i < koVoices.length; i++) {
+      html += '<option value="' + escapeHtml(koVoices[i].name) + '">' + escapeHtml(voiceOptionLabel(koVoices[i])) + "</option>";
+    }
+    if (!koVoices.length) {
+      html += '<option value="__none" disabled>설치된 한국어 음성이 없습니다</option>';
+    }
+    return html;
+  }
+
+  function renderChVoiceList() {
+    var box = $("chVoiceList");
+    if (!box) { return; }
+    var list = VOICES.filter(function (v) { return v.gender === chvGender; });
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var v = list[i], p = profileOf(v);
+      var auto = !findVoiceByName(p.voice);
+      html += '<div class="chv" data-id="' + v.id + '">' +
+        '<div class="chv-top">' +
+          '<span class="chv-av">' + avatarMarkup(v) + "</span>" +
+          '<span class="chv-t">' +
+            "<b>" + v.name + "</b>" +
+            "<small>CH" + padCh(v.ch) + " · " + v.role + "</small>" +
+            '<small class="chv-meta">' + (p.tone || "") + (p.hz ? " · " + p.hz + "Hz" : "") + " · AI " + (p.openai || "-") + "</small>" +
+          "</span>" +
+          '<span class="chv-btns">' +
+            '<button class="chv-play" type="button" data-play="' + v.id + '">▶ 실제</button>' +
+            '<button class="chv-play tts" type="button" data-tts="' + v.id + '">♪ TTS</button>' +
+          "</span>" +
+        "</div>" +
+        '<select class="inp chv-sel" data-voice="' + v.id + '" aria-label="' + v.name + ' 기기 음성">' + voiceOptionsHtml(p.voice, v.gender) + "</select>" +
+        '<div class="chv-sl">' +
+          '<label><span>음높이 <b data-pv="' + v.id + '">' + p.pitch.toFixed(2) + '</b></span>' +
+            '<input type="range" min="' + (v.gender === "male" ? "0.40" : "0.80") + '" max="' + (v.gender === "male" ? "1.20" : "1.70") +
+            '" step="0.01" value="' + p.pitch + '" data-pitch="' + v.id + '" aria-label="' + v.name + ' 음높이"></label>' +
+          '<label><span>속도 <b data-rv="' + v.id + '">' + p.rate.toFixed(2) + '</b></span>' +
+            '<input type="range" min="0.60" max="1.50" step="0.01" value="' + p.rate + '" data-rate="' + v.id + '" aria-label="' + v.name + ' 속도"></label>' +
+        "</div>" +
+      "</div>";
+    }
+    box.innerHTML = html;
+    /* 저장된 값이 있으면 그 값으로 select 를 맞춘다(없으면 auto) */
+    for (var j = 0; j < list.length; j++) {
+      var sel = box.querySelector('[data-voice="' + list[j].id + '"]');
+      if (sel) { sel.value = list[j] && findVoiceByName(profileOf(list[j]).voice) ? profileOf(list[j]).voice : "auto"; }
+    }
+    updateChVoiceCount();
+  }
+
+  function updateChVoiceCount() {
+    var el = $("chVoiceCount");
+    if (!el) { return; }
+    var distinct = {}, n = 0;
+    for (var i = 0; i < VOICES.length; i++) {
+      var v = VOICES[i], p = profileOf(v);
+      var name = p.voice && findVoiceByName(p.voice) ? p.voice : "(자동 " + v.gender + " " + (v.slot + 1) + ")";
+      if (!distinct[name]) { distinct[name] = 1; n++; }
+    }
+    var samples = 0;
+    for (var k = 0; k < VOICES.length; k++) {
+      if (sampleSrcOf(VOICES[k])) { samples++; }
+    }
+    el.textContent = n + "가지 · 샘플 " + samples;
+  }
+
+  function bindChVoice() {
+    var box = $("chVoiceList");
+    var tabs = $("chVoiceTabs");
+    if (tabs) {
+      tabs.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("button[data-cg]") : null;
+        if (!b) { return; }
+        chvGender = b.getAttribute("data-cg");
+        var kids = tabs.children;
+        for (var i = 0; i < kids.length; i++) { kids[i].className = kids[i] === b ? "on" : ""; }
+        renderChVoiceList();
+      });
+    }
+    if (!box) { return; }
+    box.addEventListener("change", function (e) {
+      var t = e.target, id = t.getAttribute && t.getAttribute("data-voice");
+      if (!id) { return; }
+      var v = L.voicedBy(id);
+      chvSet(id, "voice", t.value === "auto" ? "" : t.value);
+      if (v) {
+        var sv = pickSynthVoice(v);
+        toast(v.name + " · " + (sv ? sv.name : "기기 음성 없음") + (t.value === "auto" ? " (자동 배정)" : ""));
+      }
+      updateChVoiceCount();
+    });
+    box.addEventListener("input", function (e) {
+      var t = e.target;
+      var id = t.getAttribute && t.getAttribute("data-pitch");
+      if (id) {
+        var pv = box.querySelector('[data-pv="' + id + '"]');
+        if (pv) { pv.textContent = Number(t.value).toFixed(2); }
+        chvSet(id, "pitch", Number(t.value));
+        updateChVoiceCount();
+        return;
+      }
+      id = t.getAttribute && t.getAttribute("data-rate");
+      if (id) {
+        var rv = box.querySelector('[data-rv="' + id + '"]');
+        if (rv) { rv.textContent = Number(t.value).toFixed(2); }
+        chvSet(id, "rate", Number(t.value));
+        updateChVoiceCount();
+      }
+    });
+    box.addEventListener("click", function (e) {
+      var t = e.target;
+      var b = t.closest ? t.closest("[data-play],[data-tts]") : null;
+      if (!b) { return; }
+      var id = b.getAttribute("data-play") || b.getAttribute("data-tts");
+      var v = L.voicedBy(id);
+      if (!v) { return; }
+      if (b.getAttribute("data-play")) {
+        previewSample(v);
+        toast("▶ " + v.name + " 실제 성우 음성");
+      } else {
+        previewTts(v);
+        toast("♪ " + v.name + " 기기 TTS · 음높이 " + profileOf(v).pitch.toFixed(2));
+      }
+    });
+    var reset = $("chVoiceReset");
+    if (reset) {
+      reset.addEventListener("click", function () {
+        settings.chv = {};
+        saveSettings();
+        renderChVoiceList();
+        refreshVoices();
+        toast("20명 음성을 기본값으로 되돌렸습니다");
+      });
+    }
   }
 
   function refreshVoices() {
@@ -6183,13 +6541,14 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     var u = new SpeechSynthesisUtterance(String(text));
     u.lang = "ko-KR";
     var sv = pickSynthVoice(v);
-    var pitch = v.pitch + settings.pitchOffset / 100;
+    var prof = profileOf(v);          /* v2.7 — 이 채널만의 음높이·속도 */
+    var pitch = prof.pitch + settings.pitchOffset / 100;
     if (v.gender === "male") {
       /* 고른 음성이 남성 음성이 아니면(또는 남성 음성이 없으면) 저음 대역으로 낮춘다 */
       pitch = (sv && voiceGenderOf(sv) === "male") ? Math.min(pitch, 1.0) : malePitchBand(pitch);
     }
     u.pitch = L.clamp(pitch, 0.1, 2);
-    u.rate = L.clamp(v.rate + settings.rateOffset / 100, 0.5, 2);
+    u.rate = L.clamp(prof.rate + settings.rateOffset / 100, 0.5, 2);
     u.volume = 1;
     if (sv) { u.voice = sv; }
     u.onstart = function () { S.utter = u; setPhase("speaking"); S.pulse = 1; };
@@ -6231,6 +6590,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   function stopSpeak() {
     S.speakSeq = (S.speakSeq || 0) + 1;
     if (synth) { try { synth.cancel(); } catch (e) {} }
+    stopSample();
     S.utter = null;
     S.busy = false;
     setPhase("idle");
@@ -6421,13 +6781,26 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     $("tabFemale").addEventListener("click", function () { setGender("female"); });
   }
 
+  /* v2.7 — 인사는 그 채널의 실제 성우 샘플로 먼저 재생하고,
+     샘플을 못 읽으면(파일 없음·자동재생 차단) 기기 TTS 로 넘어간다. */
+  function greetLineOf(v) {
+    return (v.greet && v.greet.length) ? v.greet[0] : (v.name + "입니다.");
+  }
+
+  function greetAudio(v, line) {
+    line = line || greetLineOf(v);
+    if (settings.chSample === false) { speak(line, true); return; }
+    if (synth) { try { synth.cancel(); } catch (e) {} }
+    playSample(v, function () { speak(line, true); });
+  }
+
   function callVoice(v, greet) {
     selectVoice(v);
     if (greet) {
-      var line = L.pick(v.greet);
+      var line = greetLineOf(v);
       renderText(line);
       addLog("ai", v, line);
-      speak(line, true);
+      greetAudio(v, line);
     }
   }
 
@@ -6445,7 +6818,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   }
 
   function previewVoice(force) {
-    var line = L.pick(S.voice.demo.intro);
+    var v = S.voice;
+    var line = L.pick(v.demo.intro);
     renderText(line);
     speak(line, true);
   }
@@ -7283,6 +7657,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     setSwitch("keepLogSwitch", settings.keepLog);
     syncProviderFields();
     refreshVoices();
+    renderChVoiceList();
   }
 
   function setSwitch(id, on) {
@@ -7338,6 +7713,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
 
   function bindSettings() {
     $("settingsBtn").addEventListener("click", openSettings);
+    bindChVoice();
     $("providerSeg").addEventListener("click", function (e) {
       var b = e.target.closest ? e.target.closest("button") : null;
       if (!b) { return; }
@@ -7385,10 +7761,9 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     $("closeSettings").addEventListener("click", closeSettings);
     $("testVoiceBtn").addEventListener("click", function () {
       var v = S.voice;
-      var u = v.name + "입니다. " + v.role + " 목소리로 인사드립니다.";
       applySettingsFromForm();
-      speak(u, true);
-      toast("목소리 테스트 · " + v.name);
+      previewSample(v);
+      toast("목소리 테스트 · " + v.name + " (실제 성우 음성)");
     });
     $("resetSettings").addEventListener("click", function () {
       settings = loadSettings();
