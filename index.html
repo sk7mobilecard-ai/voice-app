@@ -7452,6 +7452,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     watchdog: null,         /* start()가 조용히 무시됐는지 살피는 타이머 */
     gestureBound: false,    /* 첫 터치·클릭에서 바로 켜기 위한 리스너 등록 여부 */
     gestured: false,        /* 사용자가 이미 화면을 만진 적이 있는가(권한 안내 구분용) */
+    speakPolls: 0,          /* 발화 중 대기 횟수 (발화가 멈춘 채 남았는지 판단) */
     hfWasOn: false
   };
 
@@ -8356,7 +8357,23 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     wake.armed = setTimeout(function () {
       wake.armed = null;
       if (!wake.on || !S.rec || wake.needTouch || S.recActive) { return; }
-      if (S.busy || S.phase === "thinking" || S.phase === "speaking") { wakeArm(700); return; }
+      if (S.busy || S.phase === "thinking" || S.phase === "speaking") {
+        /* 답변·발화가 끝났는데도 busy가 남아 있으면(음성 엔진 먹통) 대기를 되살린다.
+           생각하는 중(thinking)은 네트워크 대기가 길 수 있으므로 건드리지 않는다. */
+        wake.speakPolls++;
+        var ss = window.speechSynthesis;
+        var silent = !ss || (!ss.speaking && !ss.pending);
+        if (wake.speakPolls > 40 && S.phase !== "thinking" && silent) {
+          wake.speakPolls = 0;
+          S.busy = false;
+          setPhase("idle");
+          wakeStart();
+          return;
+        }
+        wakeArm(700);
+        return;
+      }
+      wake.speakPolls = 0;
       wakeStart();
     }, wait);
   }
@@ -8408,6 +8425,16 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     for (var i = 0; i < events.length; i++) {
       try { document.addEventListener(events[i], wake._gesture, true); } catch (e) {}
     }
+  }
+
+  /* onend가 오지 않아 조용히 멈춘 경우에도 대기가 끊기지 않게 4초마다 살핀다 */
+  function wakeHeartbeat() {
+    setInterval(function () {
+      if (!wake.on || !S.rec || wake.needTouch || wake.armed) { return; }
+      if (S.recActive || S.busy || S.phase !== "idle") { return; }
+      wakeStart();
+      wakeArm(700);
+    }, 4000);
   }
 
   /* start()가 조용히 무시되어 시작도 오류도 없을 때 첫 터치 안내로 넘긴다 */
@@ -8720,6 +8747,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
       wakeBindGesture();          /* 첫 터치·클릭이 오면 즉시 깨운다 */
       wakeStart();                /* 로드 즉시 start() 시도 (이미 시작 중이면 무시) */
       wakeArm(900);               /* 막히거나 끝나면 스스로 다시 시도 */
+      wakeHeartbeat();            /* onend가 오지 않아도 4초마다 대기를 되살린다 */
     }
     bindInstall();
     registerSW();
