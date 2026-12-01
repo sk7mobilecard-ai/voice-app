@@ -6872,8 +6872,8 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     if (slot) {
       selectVoice(slot);
       if (text.replace(/\s/g, "").length <= 6) {
-        var gl = L.pick(slot.greet);
-        renderText(gl); addLog("ai", slot, gl); speak(gl, true);
+        var gl = greetLineOf(slot);
+        renderText(gl); addLog("ai", slot, gl); greetAudio(slot, gl);
         return;
       }
       routeAnswer(text.replace(/(남자|여자|남|여)?\d{1,2}번?/g, "").trim() || text);
@@ -6885,10 +6885,10 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     if (call) {
       selectVoice(call.voice);
       if (!call.rest || call.rest.length < 2) {
-        var line = L.pick(call.voice.greet);
+        var line = greetLineOf(call.voice);
         renderText(line);
         addLog("ai", call.voice, line);
-        speak(line, true);
+        greetAudio(call.voice, line);   /* v2.7 — 그 채널의 실제 성우 인사 */
         return;
       }
       routeAnswer(call.rest);
@@ -7951,6 +7951,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     agent.running = true; agent.state = "run"; agent.stage = 1;
     agent.text = text; agent.tasks = tasks; agent.goal = parsed.goal || "대화 · 답변";
     agent.says = []; agent.logs = []; agent.toolState = {}; agent.result = "";
+    agent.sampleVoice = null;
     agent.silent = false; agent.waitMsg = "";
     S.busy = true;
     setPhase("thinking");
@@ -8024,6 +8025,7 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     var last = agent.logs.length ? agent.logs[agent.logs.length - 1] : null;
     if (last) { last.state = res.ok ? "ok" : "err"; last.txt = res.line || last.txt; }
     if (res.say) { agent.says.push(res.say); }
+    if (res.sample) { agent.sampleVoice = res.sample; }
     agentRender();
     setTimeout(function () { agentStep(seq, index + 1); }, 190);
   }
@@ -8042,6 +8044,17 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
     agent.result = said || "실행을 마쳤어요.";
     agentRender();
     if (!said) { S.busy = false; setPhase("idle"); return; }
+    /* v2.7 — 채널 호출은 실제 성우 인사로, 나머지는 기기 TTS 로 읽는다 */
+    if (agent.sampleVoice) {
+      var sv = L.voicedBy(agent.sampleVoice);
+      agent.sampleVoice = null;
+      if (sv) {
+        renderText(greetLineOf(sv));
+        addLog("ai", sv, greetLineOf(sv));
+        greetAudio(sv, greetLineOf(sv));
+        return;
+      }
+    }
     finishReply(said);
   }
 
@@ -8201,11 +8214,13 @@ var AVATARS = {"minjun":"assets/avatars/minjun-256.webp","taeo":"assets/avatars/
   function runVoiceChannel(a) {
     var v = (a && a.voice) || S.voice;
     selectVoice(v);
-    var greet = L.pick(v.greet);
+    var greet = (v.greet && v.greet.length) ? v.greet[0] : (v.name + "입니다.");
+    /* v2.7 — 이름으로 불러도 그 채널의 실제 성우 인사가 나게 표시해 둔다 */
     return {
       ok: true,
       line: "채널 전환 · CH" + padCh(v.ch) + " " + v.name + " · " + v.role,
-      say: v.name + " 채널로 바꿨어요. " + greet
+      say: v.name + " 채널로 바꿨어요. " + greet,
+      sample: v.id
     };
   }
 
