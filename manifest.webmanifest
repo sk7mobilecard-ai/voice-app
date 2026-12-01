@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "VOICE AGENT · 단일 AI 보이스 에이전트 + 코드 스튜디오",
+  "name": "VOICE AGENT · 단일 AI 보이스 에이전트 + 코드 스튜디오 + 웹 브라우저",
   "short_name": "보이스에이전트",
-  "description": "한 명의 AI 보이스 에이전트와 대화하고, 말로 시킨 일을 계획·도구·실행 3단계로 처리합니다. 코드 스튜디오가 웹앱·파이썬 코드를 만들고 그 자리에서 실행합니다.",
+  "description": "한 명의 AI 보이스 에이전트와 대화하고, 말로 시킨 일을 계획·도구·실행 3단계로 처리합니다. 코드 스튜디오가 웹앱·파이썬 코드를 만들고, 내장 웹 브라우저가 사이트와 검색을 앱 안에서 열어 줍니다.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./index.html",
@@ -50,6 +50,11 @@
       "name": "코드 스튜디오",
       "short_name": "코드",
       "url": "./index.html?panel=code"
+    },
+    {
+      "name": "웹 브라우저",
+      "short_name": "브라우저",
+      "url": "./index.html?panel=web"
     }
   ]
 }

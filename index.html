@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05060b">
 <meta name="color-scheme" content="dark">
-<meta name="description" content="한 명의 AI 보이스 에이전트와 대화하고, 입력한 명령을 계획·도구 선택·실행 3단계로 끝내는 앱. “계산기 웹앱 코드 짜 줘”라고 하면 코드 스튜디오가 코드를 만들고 그 자리에서 실행합니다.">
+<meta name="description" content="한 명의 AI 보이스 에이전트와 대화하고, 입력한 명령을 계획·도구 선택·실행 3단계로 끝내는 앱. “계산기 웹앱 코드 짜 줘”라고 하면 코드 스튜디오가 코드를 만들고, “네이버 열어 줘”라고 하면 내장 웹 브라우저가 사이트를 엽니다.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="VOICE AGENT">
-<title>VOICE AGENT · 단일 AI 보이스 에이전트 + 코드 스튜디오</title>
+<title>VOICE AGENT · 단일 AI 보이스 에이전트 + 코드 스튜디오 + 웹 브라우저</title>
 <style>
 @media (display-mode: standalone){.topbar{padding-top:calc(12px + env(safe-area-inset-top))}.app{padding-bottom:env(safe-area-inset-bottom)}}
 </style>
@@ -21,6 +21,7 @@
 /* ============================================================
    VOICE AGENT — dark neon single-agent console
    self-contained stylesheet (no external fonts/images)
+   v3.2 — 내장 웹 브라우저 시트(탭·주소창·검색·북마크·차단 안내) 추가
    ============================================================ */
 :root{
   --bg:#05060b;
@@ -1631,8 +1632,266 @@ body[data-agentshow="0"] #agentPanel{display:none}
   .wel-title{font-size:23px}
 }
 </style>
+<style>
+/* ============================================================
+   v3.2 — 🌐 내장 웹 브라우저 (크롬 스타일 시트)
+   탭 바 · 주소창 · 뒤로/앞으로/새로고침 · 북마크 · 새 탭 홈 ·
+   iframe 차단(X-Frame-Options·CSP) 사이트 안내
+   ============================================================ */
+.wb-back{
+  position:fixed;inset:0;z-index:96;background:rgba(3,5,10,.74);
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+}
+.wb-back[hidden]{display:none}
+body[data-wb="1"]{overflow:hidden}
+
+.web-sheet{
+  position:fixed;inset:0;z-index:97;display:none;flex-direction:column;
+  background:linear-gradient(165deg,#0a0e18,#060810 58%,#04060c);
+  overflow:hidden;
+}
+.web-sheet[data-open="1"]{display:flex;animation:wbIn .24s ease both}
+@keyframes wbIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (min-width:900px){
+  .web-sheet{
+    inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:min(1180px,94vw);height:min(880px,92vh);
+    border-radius:20px;border:1px solid rgba(46,230,255,.26);
+    box-shadow:0 0 0 1px rgba(255,255,255,.04),0 60px 140px -60px #000;
+  }
+  .web-sheet[data-open="1"]{animation:wbInD .26s cubic-bezier(.3,1.2,.5,1) both}
+  @keyframes wbInD{
+    from{opacity:0;transform:translate(-50%,-48%) scale(.985)}
+    to{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  }
+}
+
+/* ---------- 탭 바 ---------- */
+.wb-head{
+  flex:0 0 auto;
+  padding:calc(6px + env(safe-area-inset-top)) 8px 0;
+  background:linear-gradient(180deg,rgba(18,23,37,.98),rgba(11,14,23,.94));
+  border-bottom:1px solid rgba(150,180,255,.1);
+}
+.wb-tabs{display:flex;align-items:flex-end;gap:5px;overflow-x:auto;scrollbar-width:none;padding:0 1px}
+.wb-tabs::-webkit-scrollbar{display:none}
+.wb-tab{
+  display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;max-width:170px;
+  padding:6px 6px 6px 9px;border-radius:10px 10px 0 0;border:1px solid transparent;
+  border-bottom:0;background:rgba(255,255,255,.035);color:var(--dim);
+  font-size:11px;line-height:1.2;white-space:nowrap;cursor:pointer;
+}
+.wb-tab:hover{background:rgba(255,255,255,.07);color:#dbeaff}
+.wb-tab.on{
+  color:#f0f8ff;background:rgba(46,230,255,.14);border-color:rgba(46,230,255,.34);
+  box-shadow:inset 0 0 22px -16px #2ee6ff;
+}
+.wb-tab .fav{flex:0 0 auto;width:14px;height:14px;display:grid;place-items:center;font-size:10.5px;line-height:1}
+.wb-tab .t{min-width:0;max-width:112px;overflow:hidden;text-overflow:ellipsis}
+.wb-tab .x{
+  flex:0 0 auto;width:16px;height:16px;display:grid;place-items:center;border-radius:5px;
+  font-size:9px;line-height:1;color:var(--dim-2);background:transparent;border:0;
+}
+.wb-tab .x:hover{color:#fff;background:rgba(255,255,255,.16)}
+.wb-tab-add{
+  flex:0 0 auto;width:26px;height:26px;margin-bottom:3px;display:grid;place-items:center;
+  border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:#cfe0ff;font-size:14px;line-height:1;
+}
+.wb-tab-add:hover{border-color:rgba(46,230,255,.4);background:rgba(46,230,255,.13);color:#fff}
+
+/* ---------- 주소창 · 컨트롤 ---------- */
+.wb-bar{display:flex;align-items:center;gap:5px;padding:6px 1px 8px}
+.wb-ico{
+  flex:0 0 auto;width:31px;height:31px;display:grid;place-items:center;border-radius:9px;
+  border:1px solid var(--line);background:rgba(255,255,255,.045);
+  color:#cfe0ff;font-size:13.5px;line-height:1;
+}
+.wb-ico:hover:not(:disabled){background:rgba(46,230,255,.14);border-color:rgba(46,230,255,.42);color:#fff}
+.wb-ico:disabled{opacity:.3}
+.wb-ico.close:hover{background:rgba(255,77,94,.18);border-color:rgba(255,77,94,.45);color:#ffdde1}
+.wb-addr{
+  flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:5px;height:34px;
+  padding:0 4px 0 9px;border-radius:11px;border:1px solid rgba(150,180,255,.2);
+  background:rgba(0,0,0,.5);
+}
+.wb-addr:focus-within{border-color:rgba(46,230,255,.55);box-shadow:0 0 0 3px rgba(46,230,255,.1)}
+.wb-lock{flex:0 0 auto;font-size:10.5px;opacity:.8;line-height:1}
+.wb-input{
+  flex:1 1 auto;min-width:0;height:100%;border:0;background:transparent;outline:none;
+  color:#eaf3ff;font-family:var(--mono);font-size:12px;letter-spacing:-.01em;
+}
+.wb-input::placeholder{color:var(--dim-2);font-family:inherit;letter-spacing:0}
+.wb-star{
+  flex:0 0 auto;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;
+  border:0;background:transparent;color:var(--dim);font-size:13px;line-height:1;
+}
+.wb-star:hover{background:rgba(255,255,255,.1);color:#fff}
+.wb-star.on{color:var(--amber);text-shadow:0 0 10px rgba(255,194,71,.7)}
+
+/* ---------- 본문 ---------- */
+.wb-body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:#080b12;overflow:hidden}
+.wb-warnbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:6px 10px;
+  font-size:10.5px;line-height:1.5;color:#ffd9a0;background:rgba(255,194,71,.1);
+  border-bottom:1px solid rgba(255,194,71,.25);
+}
+.wb-warnbar[hidden]{display:none}
+.wb-warnbar span:first-child{flex:0 0 auto}
+.wb-warnbar em{flex:1 1 auto;min-width:0;font-style:normal}
+.wb-mini{
+  flex:0 0 auto;font-size:10px;font-weight:700;padding:4px 9px;border-radius:8px;
+  border:1px solid rgba(255,194,71,.45);background:rgba(255,194,71,.14);color:#ffe9c2;
+}
+.wb-frame-wrap{position:relative;flex:1 1 auto;min-height:0;display:flex}
+.wb-frame-wrap[hidden]{display:none}
+.wb-frame{flex:1 1 auto;width:100%;height:100%;border:0;background:#fff;display:block}
+.wb-loading{
+  position:absolute;inset:0;display:grid;place-items:center;gap:8px;
+  background:#080b12;color:var(--dim);font-size:11.5px;letter-spacing:.02em;
+}
+.wb-loading[hidden]{display:none}
+.wb-loading b{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.18em;color:var(--acc);margin-bottom:8px;text-align:center}
+
+/* ---------- 새 탭(홈) ---------- */
+.wb-home{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px clamp(12px,2.6vw,26px) 34px;scrollbar-width:thin}
+.wb-home::-webkit-scrollbar{width:6px}
+.wb-home::-webkit-scrollbar-thumb{background:rgba(46,230,255,.25);border-radius:6px}
+.wb-hero{display:flex;align-items:center;gap:12px;padding:2px 0 4px}
+.wb-hero .logo{
+  flex:0 0 auto;width:46px;height:46px;display:grid;place-items:center;border-radius:15px;
+  font-size:22px;border:1px solid rgba(46,230,255,.35);
+  background:linear-gradient(140deg,rgba(46,230,255,.2),rgba(123,92,255,.2));
+  box-shadow:0 12px 30px -18px rgba(46,230,255,.9);
+}
+.wb-hero b{display:block;font-size:15px;letter-spacing:-.015em;color:#f2f8ff}
+.wb-hero small{display:block;margin-top:3px;font-size:10.5px;line-height:1.55;color:var(--dim)}
+.wb-sec-h{
+  display:flex;align-items:center;gap:8px;margin:20px 0 9px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--dim-2);
+}
+.wb-sec-h .sp{flex:1 1 auto}
+.wb-engine{display:inline-flex;gap:3px;margin-left:auto}
+.wb-engine button{
+  font-family:inherit;font-size:9.5px;letter-spacing:.04em;padding:4px 9px;border-radius:7px;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--dim);
+}
+.wb-engine button.on{color:#04121a;font-weight:800;border-color:transparent;background:linear-gradient(135deg,#8ef7ff,#2ee6ff)}
+.wb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px}
+.wb-tile{
+  display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 5px 9px;
+  border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.035);
+  color:#dbe7ff;font-size:10px;line-height:1.2;text-align:center;min-width:0;
+}
+.wb-tile:hover{border-color:rgba(46,230,255,.4);background:rgba(46,230,255,.1)}
+.wb-tile .ic{
+  width:32px;height:32px;display:grid;place-items:center;border-radius:10px;font-size:16px;
+  background:rgba(46,230,255,.09);border:1px solid rgba(46,230,255,.2);
+}
+.wb-tile .nm{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-tile .bd{font-family:var(--mono);font-size:7.5px;letter-spacing:.04em;color:#ff9cc4}
+.wb-list{display:flex;flex-direction:column;gap:5px}
+.wb-row{
+  display:flex;align-items:center;gap:8px;min-width:0;padding:8px 10px;border-radius:11px;
+  border:1px solid var(--line);background:rgba(255,255,255,.03);color:#dbe7ff;
+  font-size:11.5px;line-height:1.3;text-align:left;width:100%;
+}
+.wb-row:hover{border-color:rgba(46,230,255,.36);background:rgba(46,230,255,.08)}
+.wb-row .ic{flex:0 0 auto;font-size:12px}
+.wb-row .t{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wb-row .u{flex:0 0 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:9px;color:var(--dim-2);text-align:right}
+.wb-row .del{
+  flex:0 0 auto;width:20px;height:20px;display:grid;place-items:center;border-radius:6px;
+  border:0;background:rgba(255,255,255,.06);color:var(--dim-2);font-size:9px;line-height:1;
+}
+.wb-row .del:hover{background:rgba(255,77,94,.22);color:#ffdde1}
+.wb-empty{font-size:10.5px;line-height:1.65;color:var(--dim-2);padding:2px 2px 4px}
+.wb-tip{
+  margin-top:22px;padding:11px 13px;border-radius:12px;font-size:10.5px;line-height:1.7;color:var(--dim);
+  border:1px dashed rgba(150,180,255,.22);background:rgba(123,92,255,.07);
+}
+.wb-tip b{color:#cfe4ff}
+
+/* ---------- iframe 차단 안내 ---------- */
+.wb-block{
+  flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:13px;padding:28px 20px 34px;text-align:center;
+}
+.wb-block[hidden]{display:none}
+.wb-block .big{
+  width:62px;height:62px;display:grid;place-items:center;border-radius:20px;font-size:28px;
+  border:1px solid rgba(255,194,71,.36);background:rgba(255,194,71,.1);
+}
+.wb-block h3{margin:0;font-size:14.5px;line-height:1.45;color:#f2f8ff;letter-spacing:-.01em}
+.wb-block p{margin:0;max-width:32em;font-size:11.5px;line-height:1.8;color:var(--dim)}
+.wb-block .wb-url{
+  max-width:100%;padding:7px 11px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(0,0,0,.42);font-family:var(--mono);font-size:10px;color:#9df0ff;
+  word-break:break-all;line-height:1.5;
+}
+.wb-open-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 22px;border-radius:14px;border:0;font-size:13.5px;font-weight:800;letter-spacing:-.01em;
+  color:#03121a;background:linear-gradient(135deg,#8df3ff,#3cb9ff 58%,#7b5cff);
+  box-shadow:0 16px 34px -16px rgba(46,230,255,.95);
+}
+.wb-open-btn:hover{filter:brightness(1.07)}
+.wb-sub-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border-radius:11px;
+  font-size:11.5px;font-weight:700;color:#dbe7ff;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.05);
+}
+.wb-sub-btn:hover{border-color:rgba(46,230,255,.45);background:rgba(46,230,255,.12);color:#fff}
+.wb-block .row{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
+.wb-block .fine{font-size:9.5px;color:var(--dim-2);line-height:1.6}
+
+/* ---------- 상태 줄 ---------- */
+.wb-status{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;
+  padding:6px 11px calc(6px + env(safe-area-inset-bottom));
+  border-top:1px solid rgba(150,180,255,.08);
+  font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--dim-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ---------- 답변 말풍선 속 웹 링크 카드 ---------- */
+.wc{
+  margin-top:10px;border-radius:14px;overflow:hidden;
+  border:1px solid rgba(46,230,255,.32);
+  background:linear-gradient(150deg,rgba(12,24,38,.96),rgba(7,10,18,.97));
+}
+.wc-top{
+  display:flex;align-items:center;gap:7px;padding:9px 10px;
+  border-bottom:1px solid rgba(150,180,255,.1);min-width:0;
+}
+.wc-ic{flex:0 0 auto;font-size:13px;line-height:1}
+.wc-top b{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11.5px;color:#eaf6ff;letter-spacing:-.01em;
+}
+.wc-badge{
+  flex:0 0 auto;margin-left:auto;font-family:var(--mono);font-size:8px;letter-spacing:.08em;
+  padding:3px 6px;border-radius:6px;color:#ffd9a0;border:1px solid rgba(255,194,71,.35);background:rgba(255,194,71,.12);
+}
+.wc-url{
+  padding:7px 10px;font-family:var(--mono);font-size:9.5px;line-height:1.5;color:#8fd8ff;
+  word-break:break-all;background:rgba(0,0,0,.3);
+}
+.wc-row{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px}
+.wc-btn{
+  font-size:10.5px;padding:7px 11px;border-radius:9px;white-space:nowrap;
+  border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dbe7ff;
+}
+.wc-btn:hover{filter:brightness(1.1)}
+.wc-btn.pri{color:#04121a;font-weight:800;border-color:transparent;background:linear-gradient(135deg,#8ef7ff,#2ee6ff)}
+@media (max-width:420px){
+  .wb-tab{max-width:132px}
+  .wb-tab .t{max-width:74px}
+  .wb-row .u{flex-basis:34%}
+}
+</style>
 </head>
-<body data-state="idle" data-pwa="1" data-ver="3.1">
+<body data-state="idle" data-pwa="1" data-ver="3.2">
 <noscript><div style="position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:24px;text-align:center;background:#05060b;color:#e9eefc;font-family:sans-serif;line-height:1.7">이 보이스 에이전트는 자바스크립트가 필요합니다.<br>브라우저 설정에서 자바스크립트를 켜고 다시 열어 주세요.</div></noscript>
 <div class="cs-back" id="csBack" hidden aria-hidden="true"></div>
 <div class="lv-back" id="lvBack" hidden aria-hidden="true"></div>
@@ -1699,6 +1958,7 @@ body[data-agentshow="0"] #agentPanel{display:none}
             <h2 class="wel-title">무엇이든 말해 보세요</h2>
             <p class="wel-sub">대화는 LLM, 일은 에이전트가 처리합니다.<br>말로 시키면 계획을 세워 실행합니다.</p>
     <div class="quick" id="quickChips">
+      <button class="qchip" data-act="web">🌐 웹 브라우저</button>
       <button class="qchip" data-act="code">💻 코드 스튜디오</button>
       <button class="qchip" data-act="intro">자기소개 해줘</button>
       <button class="qchip" data-act="weather">오늘 날씨 알려줘</button>
@@ -1864,6 +2124,7 @@ body[data-agentshow="0"] #agentPanel{display:none}
     <div class="sec">
       <div class="sec-label">도구 · 바로가기</div>
       <div class="set-grid">
+        <button class="set-tile" id="webBrowserBtn" type="button"><span class="ti" aria-hidden="true">🌐</span><b>웹 브라우저 열기</b><small>사이트·검색을 앱 안에서 바로</small></button>
         <button class="set-tile" id="codeStudioBtn" type="button"><span class="ti" aria-hidden="true">💻</span><b>코드 스튜디오 열기</b><small>만든 코드 보기 · 실행</small></button>
         <button class="set-tile mcp-chip" id="mcpChip" type="button" aria-live="polite"><span class="ti" aria-hidden="true">🔌</span><b>MCP 연결 허브</b><small><span id="mcpCount">MCP 0</span></small></button>
         <button class="set-tile" id="historyOpenBtn" type="button"><span class="ti" aria-hidden="true">📜</span><b>대화 기록 보기</b><small>이번 세션에 나눈 대화</small></button>
@@ -2114,6 +2375,39 @@ body[data-agentshow="0"] #agentPanel{display:none}
     </div>
   </div>
 </div>
+
+<!-- v3.2 — 🌐 내장 웹 브라우저 시트 (탭 · 주소창 · 북마크 · 차단 안내) -->
+<div class="wb-back" id="wbBack" hidden aria-hidden="true"></div>
+<section class="web-sheet" id="webSheet" data-open="0" aria-hidden="true" aria-label="내장 웹 브라우저">
+  <div class="wb-head">
+    <div class="wb-tabs" id="wbTabs" role="tablist" aria-label="브라우저 탭"></div>
+    <div class="wb-bar">
+      <button class="wb-ico" id="wbBackBtn" type="button" title="뒤로" aria-label="뒤로">←</button>
+      <button class="wb-ico" id="wbFwdBtn" type="button" title="앞으로" aria-label="앞으로">→</button>
+      <button class="wb-ico" id="wbReloadBtn" type="button" title="새로고침" aria-label="새로고침">↻</button>
+      <div class="wb-addr">
+        <span class="wb-lock" id="wbLock" aria-hidden="true">🌐</span>
+        <input class="wb-input" id="wbAddr" type="text" inputmode="url" enterkeyhint="go" autocomplete="off" spellcheck="false" aria-label="주소 또는 검색어" placeholder="주소나 검색어 — 예) 위키백과, github.com">
+        <button class="wb-star" id="wbStar" type="button" title="이 페이지를 북마크에 저장" aria-label="북마크">☆</button>
+      </div>
+      <button class="wb-ico" id="wbExtBtn" type="button" title="크롬 새 창에서 열기" aria-label="새 창에서 열기">↗</button>
+      <button class="wb-ico close" id="wbClose" type="button" title="브라우저 닫기" aria-label="브라우저 닫기">✕</button>
+    </div>
+  </div>
+  <div class="wb-body" id="wbBody">
+    <div class="wb-warnbar" id="wbWarn" hidden>
+      <span aria-hidden="true">⚠</span><em id="wbWarnText"></em>
+      <button class="wb-mini" id="wbWarnExt" type="button">↗ 새 창</button>
+    </div>
+    <div class="wb-home" id="wbHome"></div>
+    <div class="wb-frame-wrap" id="wbFrameWrap" hidden>
+      <iframe class="wb-frame" id="wbFrame" title="웹 미리보기" referrerpolicy="no-referrer-when-downgrade" allow="clipboard-write; fullscreen"></iframe>
+      <div class="wb-loading" id="wbLoading" hidden><div><b>LOADING</b>불러오는 중…</div></div>
+    </div>
+    <div class="wb-block" id="wbBlock" hidden></div>
+  </div>
+  <div class="wb-status" id="wbStatus">준비</div>
+</section>
 
 <div class="toast" id="toast"></div>
 
@@ -4264,6 +4558,10 @@ var VOICE_PROFILES = {
       id: "code", name: "코드 스튜디오", emoji: "💻", mcp: null, needConnect: false,
       desc: "음성으로 웹앱·게임·파이썬 코드 생성", builtin: true
     },
+    web: {
+      id: "web", name: "웹 브라우저", emoji: "🌐", mcp: null, needConnect: false,
+      desc: "사이트 열기 · 검색 · 탭 관리", builtin: true
+    },
     chat: {
       id: "chat", name: "LLM 대화", emoji: "🧠", mcp: null, needConnect: false,
       desc: "대화형 답변", builtin: true
@@ -4666,6 +4964,93 @@ var VOICE_PROFILES = {
     return { kind: k, mode: "list" };
   }
 
+  /* ==================================================================
+     v3.2 — 🌐 웹 브라우저 의도읽기
+     “네이버 열어 줘”, “github.com 열어 줘”, “서울 맛집 검색해 줘”
+     ================================================================== */
+  var WEB_SITES = [
+    { id: "github", name: "깃허브", emoji: "🐙", url: "https://github.com", words: ["깃허브", "깃헙", "github"] },
+    { id: "wiki", name: "위키백과", emoji: "📚", url: "https://ko.wikipedia.org", words: ["위키백과", "위키피디아", "위키", "wikipedia"] },
+    { id: "youtube", name: "유튜브", emoji: "▶", url: "https://www.youtube.com", words: ["유튜브", "유투브", "youtube"] },
+    { id: "navermap", name: "네이버 지도", emoji: "🗺", url: "https://map.naver.com", words: ["네이버 지도", "네이버지도"] },
+    { id: "naverdict", name: "네이버 사전", emoji: "📖", url: "https://dict.naver.com", words: ["네이버 사전", "네이버사전", "영어사전"] },
+    { id: "naver", name: "네이버", emoji: "🟢", url: "https://www.naver.com", words: ["네이버", "naver"] },
+    { id: "google", name: "구글", emoji: "🔍", url: "https://www.google.com", words: ["구글", "google"] },
+    { id: "daum", name: "다음", emoji: "🅳", url: "https://www.daum.net", words: ["다음", "daum"] },
+    { id: "weather", name: "날씨", emoji: "🌤", url: "https://weather.com/ko-KR/weather/today/l/KSXX0037:1:KS", words: ["날씨 사이트", "웨더", "weather"] },
+    { id: "kma", name: "기상청", emoji: "🌦", url: "https://www.weather.go.kr", words: ["기상청"] },
+    { id: "kakaomap", name: "카카오맵", emoji: "📍", url: "https://map.kakao.com", words: ["카카오맵", "카카오 지도", "카카오지도"] },
+    { id: "insta", name: "인스타그램", emoji: "📸", url: "https://www.instagram.com", words: ["인스타그램", "인스타"] },
+    { id: "coupang", name: "쿠팡", emoji: "🛒", url: "https://www.coupang.com", words: ["쿠팡", "coupang"] },
+    { id: "namu", name: "나무위키", emoji: "🌳", url: "https://namu.wiki", words: ["나무위키"] }
+  ];
+
+  function webHostLabel(u) {
+    var m = String(u || "").match(/^https?:\/\/([^\/?#]+)/i);
+    return m ? m[1].replace(/^www\./i, "") : String(u || "");
+  }
+
+  /* 가장 긴 이름으로 맞춘다 — “네이버 지도”가 “네이버”보다 먼저 */
+  function webSite(text) {
+    var t = normalize(text).toLowerCase(), hit = null, hitLen = 0;
+    for (var i = 0; i < WEB_SITES.length; i++) {
+      var s = WEB_SITES[i];
+      for (var j = 0; j < s.words.length; j++) {
+        var w = String(s.words[j]).toLowerCase();
+        if (w.length > hitLen && t.indexOf(w) >= 0) { hit = s; hitLen = w.length; }
+      }
+    }
+    return hit;
+  }
+
+  function webUrlIn(text) {
+    var m = String(text || "").match(/((?:https?:\/\/)?(?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,}(?::\d+)?(?:\/[^\s"'<>]*)?)/i);
+    if (!m) { return null; }
+    var u = m[1];
+    return /^https?:\/\//i.test(u) ? u : "https://" + u;
+  }
+
+  function webQuery(s, site) {
+    var q = String(s || "");
+    if (site) {
+      for (var i = 0; i < site.words.length; i++) { q = q.split(site.words[i]).join(" "); }
+    }
+    q = q
+      .replace(/(에서|으로|로|좀|한\s*번|빨리)\s*/g, " ")
+      .replace(/(검색해\s*줘|검색해|검색|찾아\s*줘|찾아봐|찾아|알아봐|보여\s*줘|보여줘|열어\s*줘|열어|해\s*줘|해줘|줘|해)/g, " ")
+      .replace(/\s+/g, " ")
+      .replace(/^[\s\-–—,.:;·]+|[\s\-–—,.:;·]+$/g, "");
+    return q.length < 2 ? "" : q;
+  }
+
+  /* 결과: {kind:"open"|"search", url, query, engine, label} | null */
+  function webLook(text) {
+    var s = normalize(text);
+    if (!s) { return null; }
+    var site = webSite(s);
+    var url = webUrlIn(s);
+    var wantsSearch = /(검색|찾아\s*봐|찾아봐|찾아|알아봐)/.test(s);
+    var verb = /(열어|열기|띄워|띄우|접속|들어가|보여\s*줘|보여줘|브라우저|웹\s*페이지|페이지|사이트)/.test(s);
+    if (url && (verb || wantsSearch || /^https?:/i.test(s.trim()))) {
+      return { kind: "open", url: url, label: webHostLabel(url) };
+    }
+    if (site && wantsSearch && (site.id === "google" || site.id === "naver")) {
+      var q1 = webQuery(s, site);
+      if (q1) { return { kind: "search", query: q1, engine: site.id, label: "검색: " + q1 }; }
+    }
+    if (site && (verb || wantsSearch)) {
+      if (site.id === "github" && /(내|제|나의)\s*깃/.test(s)) {
+        return { kind: "open", url: "https://github.com/" + githubUser(), label: "내 깃허브 @" + githubUser(), site: "github" };
+      }
+      return { kind: "open", url: site.url, label: site.name, site: site.id };
+    }
+    if (wantsSearch) {
+      var q2 = webQuery(s, null);
+      if (q2) { return { kind: "search", query: q2, label: "검색: " + q2 }; }
+    }
+    return null;
+  }
+
   /* “오후 7시에 알람” — 시각을 받아 지금부터의 초로 바꾼다 (지난 시각이면 내일) */
   function alarmFrom(text, now) {
     var at = parseWhen(text, now);
@@ -4694,6 +5079,15 @@ var VOICE_PROFILES = {
       var req = L.CODE.detect(text);
       add("code", req.mode === "modify" ? "modify" : "generate", { req: req });
       return { text: text, tasks: tasks, goal: goalOf(tasks) };
+    }
+
+    /* 0.5) v3.2 — 웹 브라우저: 사이트 열기 · 검색 */
+    var webT = webLook(text);
+    if (webT) {
+      add("web", webT.kind, {
+        url: webT.url, query: webT.query, engine: webT.engine,
+        label: webT.label, site: webT.site
+      });
     }
 
     /* 1) 타이머 */
@@ -4725,8 +5119,8 @@ var VOICE_PROFILES = {
       if (c.ok) { add("calc", "eval", { result: c }); }
     }
 
-    /* 5) 날씨 */
-    if (looksWeather(text)) {
+    /* 5) 날씨 — 브라우저 검색 명령과 겹치면 브라우저만 */
+    if (looksWeather(text) && !(webT && webT.kind === "search")) {
       add("weather", "today", { city: cityOf(text) });
     }
 
@@ -4825,6 +5219,19 @@ var VOICE_PROFILES = {
         ];
       case "mcp":
         return ["연결된 MCP 도구 수를 확인합니다", "10종 도구 목록과 연결 상태를 정리합니다", "추천 도구를 말로 알려 줍니다"];
+      case "web":
+        if (task.kind === "search") {
+          return [
+            "검색어 ‘" + (a.query || "") + "’" + josa(a.query || "", ["을", "를"]) + " 알아냅니다",
+            (a.engine === "naver" ? "네이버" : "구글") + " 검색 주소를 만들어 새 탭에 엽니다",
+            "미리보기가 막힌 사이트는 크롬 새 탭으로 열도록 안내합니다"
+          ];
+        }
+        return [
+          "요청에서 열 사이트를 찾습니다 (" + (a.label || "웹페이지") + ")",
+          "🌐 내장 브라우저 시트에 새 탭으로 엽니다",
+          "보안 정책으로 막힌 사이트는 크롬 새 탭 열기 버튼을 함께 띄웁니다"
+        ];
       case "code":
         if (task.kind === "modify") {
           var cg = (a.req && a.req.change) || "code";
@@ -4868,6 +5275,7 @@ var VOICE_PROFILES = {
       case "timer": return task.kind === "stop" ? "타이머 중지" : "타이머 · " + a.label;
       case "calc": return "계산기 · " + ((a.result && a.result.expr) || "수식 계산");
       case "mcp": return "MCP 허브 · 도구 목록";
+      case "web": return "웹 브라우저 · " + (task.kind === "search" ? "검색 ‘" + (a.query || "") + "’" : "‘" + (a.label || "") + "’ 열기");
       case "code": return "코드 스튜디오 · " + (task.kind === "modify" ? "직전 코드 수정" :
         ((L.CODE.meta[(a.req && a.req.kind) || "landing"] || L.CODE.meta.landing).label));
       default: return tl.name + " · 답변 생성";
@@ -4974,6 +5382,8 @@ var VOICE_PROFILES = {
      8. 퀵 가이드 — 입력창에 넣어 볼 명령어 예시
      ================================================================== */
   var GUIDE = [
+    { cmd: "네이버 열어 줘", label: "네이버 열기", tag: "브라우저" },
+    { cmd: "서울 맛집 검색해 줘", label: "웹 검색", tag: "브라우저" },
     { cmd: "계산기 웹앱 코드 짜 줘", label: "계산기 코드", tag: "코드" },
     { cmd: "디지털 시계 만들어 줘", label: "디지털 시계", tag: "코드" },
     { cmd: "파이썬 구구단 코드 짜 줘", label: "구구단 코드", tag: "코드" },
@@ -5011,6 +5421,7 @@ var VOICE_PROFILES = {
     formatClock: formatClock,
     cityOf: cityOf,
     cities: CITIES,
+    web: { sites: WEB_SITES, look: webLook, site: webSite, query: webQuery, hostLabel: webHostLabel },
     ledger: {
       load: ledgerLoad, save: ledgerSave, add: ledgerAdd, list: ledgerList,
       count: ledgerCount, done: ledgerDone, clear: ledgerClear, line: ledgerLine,
@@ -5303,6 +5714,11 @@ var VOICE_PROFILES = {
         '<button class="chip-btn" type="button" data-copy-ai title="답변 문장을 복사합니다">📋 복사</button>';
     }
     if (studio.turnCode) { chatCodeCard(); studio.turnCode = false; }
+    if (S.pendingWeb) {
+      var pw = S.pendingWeb;
+      S.pendingWeb = null;
+      setTimeout(function () { wbOpenUrl(pw.url, pw); }, 620);
+    }
     chatToBottom();
     return w;
   }
@@ -5377,6 +5793,8 @@ var VOICE_PROFILES = {
     if (b.hasAttribute("data-code-open")) { openCodeStudio(true); return; }
     if (b.hasAttribute("data-code-run")) { openCodeStudio(true); setCodeTab("run"); return; }
     if (b.hasAttribute("data-code-copy")) { codeCopy(); return; }
+    if (b.hasAttribute("data-web-open")) { wbOpenUrl(b.getAttribute("data-web-open")); return; }
+    if (b.hasAttribute("data-web-ext")) { wbExt(b.getAttribute("data-web-ext")); return; }
   }
 
   function applyDisplay() {
@@ -7606,6 +8024,7 @@ var VOICE_PROFILES = {
       case "calc": return runCalc(task.args);
       case "mcp": return runMcpList();
       case "code": return runCode(task);
+      case "web": return runWeb(task);
       default: return runChat();
     }
   }
@@ -8388,7 +8807,8 @@ var VOICE_PROFILES = {
       var b = e.target.closest ? e.target.closest(".qchip") : null;
       if (!b) { return; }
       var act = b.getAttribute("data-act");
-      if (act === "code") { openCodeStudio(true); if (!studio.code) { toast("💻 만들고 싶은 앱을 말해 보세요 · “계산기 웹앱 코드 짜 줘”"); } }
+      if (act === "web") { wbOpenSheet(); if (!wb.tabs.length) { toast("🌐 주소창에 주소나 검색어를 넣어 보세요"); } }
+      else if (act === "code") { openCodeStudio(true); if (!studio.code) { toast("💻 만들고 싶은 앱을 말해 보세요 · “계산기 웹앱 코드 짜 줘”"); } }
       else if (act === "intro") { submit("자기소개 해줘", { typed: true }); }
       else if (act === "weather") { submit("오늘 날씨 알려줘", { typed: true }); }
       else if (act === "mood") { submit("오늘 힘들었어", { typed: true }); }
@@ -8415,6 +8835,592 @@ var VOICE_PROFILES = {
       if (e.key.toLowerCase() === "s") { openSettings(); }
       if (e.key === " ") { e.preventDefault(); previewVoice(true); }
     });
+  }
+
+  /* ==================================================================
+     v3.2 — 🌐 내장 웹 브라우저 (크롬 스타일 시트)
+     탭 · 주소창(뒤로/앞으로/새로고침) · 검색(구글/네이버) · 북마크 ·
+     최근 방문 · iframe 차단(X-Frame-Options·CSP) 사이트 안내
+     ================================================================== */
+  var WB_LS = "vsa.browser.v1";
+  /* 프레임 안에 못 들어오게 막는 사이트 — 빈 흰 화면 대신 안내를 띄운다 */
+  var WB_BLOCK = [
+    "google.", "youtube.com", "youtu.be", "youtube-nocookie.com", "naver.com", "github.com", "gist.github.com",
+    "instagram.com", "facebook.com", "threads.net", "x.com", "twitter.com", "t.co",
+    "coupang.com", "namu.wiki", "brunch.co.kr", "tistory.com", "melon.com",
+    "stackoverflow.com", "stackexchange.com", "openstreetmap.org", "developer.mozilla.org",
+    "bing.com", "duckduckgo.com", "yahoo.com", "chatgpt.com", "openai.com", "claude.ai",
+    "linkedin.com", "reddit.com", "tiktok.com", "twitch.tv", "pinterest.com",
+    "bbc.com", "nytimes.com", "amazon.com", "apple.com", "notion.so", "maps.app.goo.gl",
+    "kakao.com", "daum.net/?", "blog.me", "toss.im", "woowahan.com"
+  ];
+  /* 예외 — 위 목록에 걸리지만 프레임이 열리는 주소들 */
+  var WB_ALLOW = ["ko.wikipedia.org", "dict.naver.com", "weather.go.kr", "weather.com", "daum.net"];
+
+  var wb = {
+    open: false, tabs: [], active: 0, seq: 0,
+    engine: "google", bookmarks: [], history: [], loadTimer: null
+  };
+
+  function wbLoad() {
+    try {
+      var o = JSON.parse(localStorage.getItem(WB_LS) || "null");
+      if (!o) { return; }
+      wb.engine = o.engine === "naver" ? "naver" : "google";
+      if (o.bookmarks && o.bookmarks.length) { wb.bookmarks = o.bookmarks.slice(0, 40); }
+      if (o.history && o.history.length) { wb.history = o.history.slice(0, 40); }
+    } catch (e) {}
+  }
+  function wbSave() {
+    try {
+      localStorage.setItem(WB_LS, JSON.stringify({
+        engine: wb.engine, bookmarks: wb.bookmarks.slice(0, 40), history: wb.history.slice(0, 40)
+      }));
+    } catch (e) {}
+  }
+
+  function wbHost(u) {
+    var m = String(u || "").match(/^https?:\/\/([^\/?#]+)/i);
+    return m ? m[1].toLowerCase() : "";
+  }
+  function wbNoWww(h) { return String(h || "").replace(/^www\./i, ""); }
+  function wbHostBlocked(u) {
+    var host = wbNoWww(wbHost(u)), i, a, b;
+    if (!host) { return false; }
+    for (i = 0; i < WB_ALLOW.length; i++) {
+      a = wbNoWww(WB_ALLOW[i]);
+      if (host === a || host.slice(-(a.length + 1)) === "." + a) { return false; }
+    }
+    for (i = 0; i < WB_BLOCK.length; i++) {
+      b = WB_BLOCK[i];
+      if (b.charAt(b.length - 1) === ".") { if (host.indexOf(b) === 0) { return true; } }
+      else if (host === b || host.slice(-(b.length + 1)) === "." + b) { return true; }
+    }
+    return false;
+  }
+
+  function wbSearchUrl(q, engine) {
+    var e = encodeURIComponent(String(q || "").trim());
+    return (engine === "naver" ? "https://search.naver.com/search.naver?query=" : "https://www.google.com/search?q=") + e;
+  }
+  function wbWikiSearchUrl(q) {
+    return "https://ko.wikipedia.org/w/index.php?search=" + encodeURIComponent(String(q || "").trim());
+  }
+
+  /* 주소창에 친 한 줄: 주소 → 이동, 그 외 → 검색 */
+  function wbNorm(v) {
+    var s = String(v || "").trim();
+    if (!s) { return null; }
+    if (/^(data|about|blob):/i.test(s)) { return s; }
+    if (/^https?:\/\//i.test(s)) { return s; }
+    if (/^(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/i.test(s)) { return "http://" + s; }
+    if (/^[\w-]+(\.[\w-]+)+(\/[^\s]*)?$/i.test(s)) { return "https://" + s; }
+    var site = L.AGENT.web.site(s);
+    if (site && s.indexOf(" ") < 0) { return site.url; }
+    return null;
+  }
+
+  function wbTab() { return wb.tabs[wb.active] || null; }
+  function wbIsBookmarked(url) {
+    for (var i = 0; i < wb.bookmarks.length; i++) { if (wb.bookmarks[i].url === url) { return true; } }
+    return false;
+  }
+
+  function wbNewTab(url, opts) {
+    opts = opts || {};
+    wb.seq++;
+    var t = { id: "wt" + wb.seq, url: "", title: "새 탭", kind: "home", fav: "🌐", stack: [], pos: -1, query: "" };
+    wb.tabs.push(t);
+    if (opts.activate !== false) { wb.active = wb.tabs.length - 1; }
+    if (url) { wbGo(url, opts); } else { t.kind = "home"; wbRender(); }
+    return t;
+  }
+
+  function wbCloseTab(idx) {
+    if (idx == null || idx < 0 || idx >= wb.tabs.length) { return; }
+    wb.tabs.splice(idx, 1);
+    if (!wb.tabs.length) { wbNewTab(); return; }
+    if (wb.active >= wb.tabs.length) { wb.active = wb.tabs.length - 1; }
+    wbRender();
+  }
+
+  function wbGo(url, opts) {
+    opts = opts || {};
+    var t = wbTab();
+    if (!t) { t = wbNewTab(); }
+    if (!url) { t.kind = "home"; t.url = ""; t.title = "새 탭"; t.fav = "🌐"; wbRender(); return; }
+    if (opts.push !== false) {
+      t.stack = t.stack.slice(0, t.pos + 1);
+      t.stack.push(url);
+      t.pos = t.stack.length - 1;
+    } else if (!t.stack.length) {
+      t.stack = [url]; t.pos = 0;
+    }
+    t.url = url;
+    t.query = opts.search ? String(opts.query || "") : "";
+    var host = wbHost(url);
+    if (opts.search) {
+      t.engine = opts.engine || wb.engine;
+      t.title = "검색: " + (opts.query || "");
+      t.fav = t.engine === "naver" ? "🟢" : "🔍";
+    } else {
+      t.title = opts.title || wbNoWww(host) || url;
+      t.fav = /^data:/i.test(url) ? "🧩" : "🌐";
+    }
+    t.kind = wbHostBlocked(url) ? "blocked" : "web";
+    wbPush(url, t.title);
+    wbRender();
+  }
+
+  function wbPush(url, title) {
+    if (!url || /^(about|data):/i.test(url)) { return; }
+    if (wb.history.length && wb.history[0].url === url) { return; }
+    wb.history.unshift({ url: url, name: title || wbNoWww(wbHost(url)), at: L.nowClock() });
+    if (wb.history.length > 40) { wb.history = wb.history.slice(0, 40); }
+    wbSave();
+  }
+
+  function wbApplyStack(t) {
+    var url = t.stack[t.pos];
+    if (!url) { return; }
+    t.url = url;
+    t.kind = wbHostBlocked(url) ? "blocked" : "web";
+    t.title = (t.kind === "blocked" ? "🔒 " : "") + (wbNoWww(wbHost(url)) || url);
+    wbRender();
+  }
+  function wbBack() {
+    var t = wbTab(); if (!t || t.pos <= 0) { return; }
+    t.pos--; wbApplyStack(t);
+  }
+  function wbFwd() {
+    var t = wbTab(); if (!t || t.pos >= t.stack.length - 1) { return; }
+    t.pos++; wbApplyStack(t);
+  }
+  function wbReload() {
+    var t = wbTab(); if (!t) { return; }
+    if (t.kind === "home") { wbRenderHome(); return; }
+    var f = $("wbFrame");
+    if (f) { f.removeAttribute("data-src"); }
+    wbRender();
+    toast("↻ 새로고침");
+  }
+
+  function wbFromInput(raw) {
+    var s = String(raw || "").trim();
+    if (!s) { return; }
+    /* “네이버: 강남 맛집”처럼 엔진을 직접 고를 수 있다 */
+    var eng = s.match(/^(구글|네이버|google|naver)\s*[:：]?\s+(.+)$/i);
+    if (eng) {
+      var e = /네이버|naver/i.test(eng[1]) ? "naver" : "google";
+      if (e !== wb.engine) { wb.engine = e; wbSave(); }
+      wbGo(wbSearchUrl(eng[2], e), { search: true, query: eng[2] });
+      return;
+    }
+    var u = wbNorm(s);
+    if (u) { wbGo(u); return; }
+    wbGo(wbSearchUrl(s, wb.engine), { search: true, query: s });
+  }
+
+  /* ---------------- 그리기 ---------------- */
+  function wbRender() {
+    var t = wbTab();
+    if (!t) { wbNewTab(); return; }
+    wbPaintTabs();
+
+    var addr = $("wbAddr");
+    if (addr && document.activeElement !== addr) {
+      addr.value = t.kind === "home" ? "" : (t.url || "");
+    }
+    var lock = $("wbLock");
+    if (lock) {
+      lock.textContent = t.kind === "home" ? "🌐" : (t.kind === "blocked" ? "🔒" : (/^https:/i.test(t.url) ? "🔒" : "⚠"));
+    }
+    if ($("wbBackBtn")) { $("wbBackBtn").disabled = !(t.pos > 0); }
+    if ($("wbFwdBtn")) { $("wbFwdBtn").disabled = !(t.pos < t.stack.length - 1); }
+    var star = $("wbStar");
+    if (star) {
+      var on = !!t.url && wbIsBookmarked(t.url);
+      star.textContent = on ? "★" : "☆";
+      star.className = "wb-star" + (on ? " on" : "");
+      star.title = on ? "북마크에서 빼기" : "이 페이지를 북마크에 저장";
+    }
+
+    var home = $("wbHome"), wrap = $("wbFrameWrap"), block = $("wbBlock");
+    if (home) { home.hidden = t.kind !== "home"; }
+    if (wrap) { wrap.hidden = t.kind !== "web"; }
+    if (block) { block.hidden = t.kind !== "blocked"; }
+    if (t.kind === "home") { wbRenderHome(); }
+    if (t.kind === "blocked") { wbRenderBlock(t); }
+    if (t.kind === "web") { wbLoadFrame(t); } else { wbClearFrame(); }
+
+    var st = $("wbStatus");
+    if (st) {
+      var n = wb.tabs.length;
+      st.textContent = t.kind === "home"
+        ? "새 탭 · 탭 " + n + "개 · 엔진 " + (wb.engine === "naver" ? "네이버" : "구글")
+        : (t.kind === "blocked" ? "🔒 미리보기 제한 · 크롬 새 탭으로 열기" : "🌐 미리보기 · " + wbHost(t.url)) +
+          " · 탭 " + n + "개";
+    }
+  }
+
+  function wbPaintTabs() {
+    var box = $("wbTabs");
+    if (!box) { return; }
+    var html = "";
+    for (var i = 0; i < wb.tabs.length; i++) {
+      var t = wb.tabs[i];
+      html += '<div class="wb-tab' + (i === wb.active ? " on" : "") + '" role="tab" data-tab="' + i + '" aria-selected="' +
+        (i === wb.active ? "true" : "false") + '">' +
+        '<span class="fav" aria-hidden="true">' + (t.fav || "🌐") + '</span>' +
+        '<span class="t">' + escapeHtml(t.title || "새 탭") + '</span>' +
+        '<button class="x" type="button" data-wb-close="' + i + '" aria-label="탭 닫기">✕</button></div>';
+    }
+    html += '<button class="wb-tab-add" type="button" data-wb-tabadd="1" title="새 탭" aria-label="새 탭 열기">+</button>';
+    box.innerHTML = html;
+  }
+
+  function wbRenderHome() {
+    var box = $("wbHome");
+    if (!box) { return; }
+    var sites = L.AGENT.web.sites, html = "", i;
+
+    html += '<div class="wb-hero"><div class="logo" aria-hidden="true">🌐</div>' +
+      '<div><b>VOICE BROWSER</b><small>주소창에 주소를 넣으면 바로 열고, 말이나 키워드를 넣으면 검색합니다.<br>' +
+      '앱을 벗어나지 않고 사이트를 봅니다.</small></div></div>';
+
+    html += '<div class="wb-sec-h">검색 엔진<span class="sp"></span><span class="wb-engine" id="wbEngine">' +
+      '<button type="button" data-wb-engine="google" class="' + (wb.engine === "google" ? "on" : "") + '">구글</button>' +
+      '<button type="button" data-wb-engine="naver" class="' + (wb.engine === "naver" ? "on" : "") + '">네이버</button></span></div>';
+
+    html += '<div class="wb-sec-h">자주 가는 사이트</div><div class="wb-grid">';
+    for (i = 0; i < sites.length; i++) {
+      var s = sites[i], lim = wbHostBlocked(s.url);
+      html += '<button class="wb-tile" type="button" data-wb-go="' + escapeHtml(s.url) + '" title="' + escapeHtml(s.url) + '">' +
+        '<span class="ic" aria-hidden="true">' + s.emoji + '</span>' +
+        '<span class="nm">' + escapeHtml(s.name) + '</span>' +
+        (lim ? '<span class="bd">미리보기 제한</span>' : '') + '</button>';
+    }
+    html += '</div>';
+
+    html += '<div class="wb-sec-h">내 북마크 <span>' + wb.bookmarks.length + '개</span></div>';
+    if (!wb.bookmarks.length) {
+      html += '<div class="wb-empty">주소창 오른쪽 <b>☆</b> 를 누르면 지금 보고 있는 페이지가 여기에 쌓입니다.</div>';
+    } else {
+      html += '<div class="wb-list">';
+      for (i = 0; i < wb.bookmarks.length; i++) {
+        var b = wb.bookmarks[i];
+        html += '<div class="wb-row" data-wb-go="' + escapeHtml(b.url) + '" role="button" tabindex="0">' +
+          '<span class="ic" aria-hidden="true">★</span><span class="t">' + escapeHtml(b.name || b.url) + '</span>' +
+          '<span class="u">' + escapeHtml(wbNoWww(wbHost(b.url))) + '</span>' +
+          '<button class="del" type="button" data-wb-delb="' + escapeHtml(b.url) + '" aria-label="북마크 삭제">✕</button></div>';
+      }
+      html += '</div>';
+    }
+
+    html += '<div class="wb-sec-h">최근 방문 <span>' + wb.history.length + '개</span><span class="sp"></span>' +
+      (wb.history.length ? '<button type="button" class="wb-mini" data-wb-clear="1">기록 지우기</button>' : '') + '</div>';
+    if (!wb.history.length) {
+      html += '<div class="wb-empty">아직 방문 기록이 없습니다.</div>';
+    } else {
+      html += '<div class="wb-list">';
+      for (i = 0; i < wb.history.length && i < 8; i++) {
+        var h = wb.history[i];
+        html += '<div class="wb-row" data-wb-go="' + escapeHtml(h.url) + '" role="button" tabindex="0">' +
+          '<span class="ic" aria-hidden="true">🕘</span><span class="t">' + escapeHtml(h.name || h.url) + '</span>' +
+          '<span class="u">' + escapeHtml(h.at || "") + '</span></div>';
+      }
+      html += '</div>';
+    }
+
+    html += '<div class="wb-tip">🔒 구글·네이버·유튜브·깃허브처럼 보안 정책이 강한 사이트는 앱 안 미리보기가 막힙니다. ' +
+      '그때는 빈 화면 대신 <b>↗ 크롬 새 탭으로 바로 열기</b> 버튼을 띄웁니다. ' +
+      '위키백과 · 다음 · 네이버 사전 · 기상청 · 일반 웹페이지는 앱 안에서 그대로 열립니다.</div>';
+
+    box.innerHTML = html;
+  }
+
+  function wbRenderBlock(t) {
+    var box = $("wbBlock");
+    if (!box) { return; }
+    var host = wbNoWww(wbHost(t.url)) || t.url;
+    var isSearch = !!t.query;
+    var html = '<div class="big" aria-hidden="true">🔒</div>' +
+      '<h3>' + (isSearch ? "검색 결과 화면은 앱 안에서 열리지 않아요" : "보안 정책으로 앱 안 미리보기가 제한된 사이트예요") + '</h3>' +
+      '<p>' + (isSearch
+        ? '‘' + escapeHtml(t.query) + '’ 검색 주소는 만들었지만, ' + (t.engine === "naver" ? "네이버" : "구글") +
+          ' 검색 결과는 X-Frame-Options·CSP 정책 때문에 다른 앱 안에서 보여 주지 않습니다.<br>크롬 새 탭으로 바로 열어 드릴게요.'
+        : '<b>' + escapeHtml(host) + '</b> 는 X-Frame-Options·CSP 정책으로 다른 앱 안에 들어오는 것을 막습니다.<br>' +
+          '아래 버튼을 누르면 크롬(새 탭)에서 바로 열립니다.') + '</p>' +
+      '<div class="wb-url">' + escapeHtml(t.url) + '</div>' +
+      '<button class="wb-open-btn" type="button" data-wb-ext="' + escapeHtml(t.url) + '">↗ 크롬 새 탭으로 바로 열기</button>' +
+      '<div class="row">';
+    if (isSearch) {
+      html += '<button class="wb-sub-btn" type="button" data-wb-wiki="' + escapeHtml(t.query) + '">📚 위키백과에서 “' + escapeHtml(t.query) + '” 찾기 · 앱 안에서 열림</button>';
+      html += '<button class="wb-sub-btn" type="button" data-wb-sengine="google" data-wb-q="' + escapeHtml(t.query) + '">🔍 구글에서 검색</button>';
+      html += '<button class="wb-sub-btn" type="button" data-wb-sengine="naver" data-wb-q="' + escapeHtml(t.query) + '">🟢 네이버에서 검색</button>';
+    }
+    html += '<button class="wb-sub-btn" type="button" data-wb-copy="' + escapeHtml(t.url) + '">🔗 주소 복사</button>' +
+      '<button class="wb-sub-btn" type="button" data-wb-tabadd="1">+ 새 탭</button></div>' +
+      '<div class="fine">미리보기가 되는 사이트: 위키백과 · 다음 · 네이버 사전 · 기상청 · 대부분의 일반 웹페이지</div>';
+    box.innerHTML = html;
+  }
+
+  function wbWarn(text) {
+    var w = $("wbWarn"), tx = $("wbWarnText");
+    if (!w || !tx) { return; }
+    tx.textContent = text || "";
+    w.hidden = !text;
+  }
+
+  function wbClearFrame() {
+    var f = $("wbFrame");
+    if (!f || f.getAttribute("data-src") === "") { return; }
+    f.removeAttribute("data-src");
+    try { f.src = "about:blank"; } catch (e) {}
+    if (wb.loadTimer) { clearTimeout(wb.loadTimer); wb.loadTimer = null; }
+    if ($("wbLoading")) { $("wbLoading").hidden = true; }
+  }
+
+  function wbLoadFrame(t) {
+    var f = $("wbFrame");
+    if (!f) { return; }
+    if (f.getAttribute("data-src") === t.url) { return; }
+    f.setAttribute("data-src", t.url);
+    wbWarn("");
+    if ($("wbLoading")) { $("wbLoading").hidden = false; }
+    if (wb.loadTimer) { clearTimeout(wb.loadTimer); }
+    wb.loadTimer = setTimeout(function () {
+      wb.loadTimer = null;
+      var cur = wbTab();
+      if (!wb.open || !cur || cur.kind !== "web" || cur.url !== t.url) { return; }
+      if ($("wbLoading")) { $("wbLoading").hidden = true; }
+      wbWarn("미리보기를 불러오지 못했어요. 보안 정책이나 연결 문제일 수 있어요 — ↗ 새 창으로 열어 보세요.");
+    }, 7000);
+    try { f.src = t.url; } catch (e) { wbWarn("주소를 열 수 없어요 — ↗ 새 창으로 열어 보세요."); }
+  }
+
+  /* ---------------- 열기 / 닫기 ---------------- */
+  function wbOpenSheet() {
+    if (wb.open) { return; }
+    wb.open = true;
+    document.body.setAttribute("data-wb", "1");
+    if ($("wbBack")) { $("wbBack").hidden = false; }
+    var s = $("webSheet");
+    if (s) { s.setAttribute("data-open", "1"); s.setAttribute("aria-hidden", "false"); }
+    if (!wb.tabs.length) { wbNewTab(); } else { wbRender(); }
+  }
+
+  function wbClose() {
+    if (!wb.open) { return; }
+    wb.open = false;
+    document.body.removeAttribute("data-wb");
+    if ($("wbBack")) { $("wbBack").hidden = true; }
+    var s = $("webSheet");
+    if (s) { s.setAttribute("data-open", "0"); s.setAttribute("aria-hidden", "true"); }
+    wbWarn("");
+    if (wb.loadTimer) { clearTimeout(wb.loadTimer); wb.loadTimer = null; }
+    var f = $("wbFrame");
+    if (f) {
+      f.removeAttribute("data-src");
+      try { f.src = "about:blank"; } catch (e) {}
+    }
+  }
+
+  function wbOpenUrl(url, info) {
+    wbOpenSheet();
+    var t = wbTab();
+    if (!t || t.kind !== "home") { wbNewTab(); }
+    wbGo(url, {
+      search: !!(info && info.query), query: info && info.query,
+      title: info && info.label, engine: info && info.engine
+    });
+  }
+
+  function wbExt(url) {
+    var t = wbTab();
+    var u = url || (t && t.url);
+    if (!u) { return; }
+    var w = null;
+    try { w = window.open(u, "_blank"); } catch (e) { w = null; }
+    if (!w) {
+      copyText(u, "새 창이 막혀 주소를 복사했습니다 · 크롬에 붙여넣어 열어 주세요");
+    } else {
+      toast("↗ 새 창(크롬)에서 열었습니다");
+    }
+  }
+
+  function wbToggleStar() {
+    var t = wbTab();
+    if (!t || !t.url) { toast("먼저 북마크할 페이지를 열어 주세요"); return; }
+    if (wbIsBookmarked(t.url)) {
+      wb.bookmarks = wb.bookmarks.filter(function (b) { return b.url !== t.url; });
+      toast("★ 북마크에서 뺐습니다");
+    } else {
+      wb.bookmarks.unshift({ url: t.url, name: t.title || wbNoWww(wbHost(t.url)), at: L.nowClock() });
+      if (wb.bookmarks.length > 40) { wb.bookmarks = wb.bookmarks.slice(0, 40); }
+      toast("★ 북마크에 저장했습니다 — 새 탭 화면에서 볼 수 있어요");
+    }
+    wbSave();
+    wbRender();
+  }
+
+  function wbDelBookmark(url) {
+    wb.bookmarks = wb.bookmarks.filter(function (b) { return b.url !== url; });
+    wbSave();
+    wbRender();
+    toast("북마크에서 뺐습니다");
+  }
+
+  function wbClick(e) {
+    var el = e.target;
+    if (!el || !el.closest) { return; }
+    var b = el.closest("[data-wb-close],[data-tab],[data-wb-tabadd],[data-wb-engine],[data-wb-sengine],[data-wb-delb],[data-wb-clear],[data-wb-go],[data-wb-ext],[data-wb-wiki],[data-wb-copy]");
+    if (!b) { return; }
+    if (b.hasAttribute("data-wb-close")) {
+      e.preventDefault();
+      wbCloseTab(parseInt(b.getAttribute("data-wb-close"), 10));
+      return;
+    }
+    if (b.hasAttribute("data-tab")) { wb.active = parseInt(b.getAttribute("data-tab"), 10); wbRender(); return; }
+    if (b.hasAttribute("data-wb-tabadd")) { wbNewTab(); toast("새 탭을 열었습니다"); return; }
+    if (b.hasAttribute("data-wb-engine")) {
+      wb.engine = b.getAttribute("data-wb-engine") === "naver" ? "naver" : "google";
+      wbSave();
+      wbRender();
+      toast(wb.engine === "naver" ? "검색 엔진을 네이버로 바꿨습니다" : "검색 엔진을 구글로 바꿨습니다");
+      return;
+    }
+    if (b.hasAttribute("data-wb-sengine")) {
+      var eng = b.getAttribute("data-wb-sengine") === "naver" ? "naver" : "google";
+      var q = b.getAttribute("data-wb-q") || "";
+      wb.engine = eng;
+      wbSave();
+      wbGo(wbSearchUrl(q, eng), { search: true, query: q });
+      return;
+    }
+    if (b.hasAttribute("data-wb-delb")) {
+      e.preventDefault();
+      wbDelBookmark(b.getAttribute("data-wb-delb"));
+      return;
+    }
+    if (b.hasAttribute("data-wb-clear")) {
+      wb.history = [];
+      wbSave();
+      wbRender();
+      toast("방문 기록을 지웠습니다");
+      return;
+    }
+    if (b.hasAttribute("data-wb-go")) { wbGo(b.getAttribute("data-wb-go")); return; }
+    if (b.hasAttribute("data-wb-ext")) { wbExt(b.getAttribute("data-wb-ext")); return; }
+    if (b.hasAttribute("data-wb-wiki")) { wbGo(wbWikiSearchUrl(b.getAttribute("data-wb-wiki")), { title: "위키백과 검색" }); return; }
+    if (b.hasAttribute("data-wb-copy")) { copyText(b.getAttribute("data-wb-copy"), "주소를 복사했습니다"); return; }
+  }
+
+  function bindWebSheet() {
+    var sheet = $("webSheet");
+    if (!sheet) { return; }
+    wbLoad();
+    if ($("wbBack")) { $("wbBack").addEventListener("click", wbClose); }
+    if ($("wbClose")) { $("wbClose").addEventListener("click", wbClose); }
+    if ($("wbBackBtn")) { $("wbBackBtn").addEventListener("click", wbBack); }
+    if ($("wbFwdBtn")) { $("wbFwdBtn").addEventListener("click", wbFwd); }
+    if ($("wbReloadBtn")) { $("wbReloadBtn").addEventListener("click", wbReload); }
+    if ($("wbExtBtn")) { $("wbExtBtn").addEventListener("click", function () { wbExt(); }); }
+    if ($("wbWarnExt")) { $("wbWarnExt").addEventListener("click", function () { wbExt(); }); }
+    if ($("wbStar")) { $("wbStar").addEventListener("click", wbToggleStar); }
+    if ($("wbAddr")) {
+      $("wbAddr").addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.isComposing) {
+          e.preventDefault();
+          var v = this.value;
+          this.blur();
+          wbFromInput(v);
+        }
+        else if (e.key === "Escape") { this.blur(); }
+      });
+      $("wbAddr").addEventListener("focus", function () {
+        var el = this;
+        setTimeout(function () { try { el.select(); } catch (e) {} }, 20);
+      });
+    }
+    sheet.addEventListener("click", wbClick);
+    var f = $("wbFrame");
+    if (f) {
+      f.addEventListener("load", function () {
+        var t = wbTab();
+        if (!t || t.kind !== "web") { return; }
+        if ($("wbLoading")) { $("wbLoading").hidden = true; }
+        if (wb.loadTimer) { clearTimeout(wb.loadTimer); wb.loadTimer = null; }
+        wbWarn("");
+      });
+      f.addEventListener("error", function () {
+        if ($("wbLoading")) { $("wbLoading").hidden = true; }
+        wbWarn("페이지를 불러오지 못했어요 — ↗ 새 창으로 열어 보세요.");
+      });
+    }
+    document.addEventListener("keydown", function (e) {
+      if (!wb.open) { return; }
+      if (e.key === "Escape") { e.stopPropagation(); wbClose(); }
+    }, true);
+    if ($("webBrowserBtn")) {
+      $("webBrowserBtn").addEventListener("click", function () {
+        closeSettings();
+        wbOpenSheet();
+      });
+    }
+  }
+
+  /* ---------------- 대화 속 웹 링크 카드 ---------------- */
+  function chatWebCard(info) {
+    var w = chat.live;
+    if (!w) { return false; }
+    var body = w.querySelector(".bb-body");
+    if (!body) { return false; }
+    var host = wbNoWww(wbHost(info.url)) || info.url;
+    var blocked = wbHostBlocked(info.url);
+    var name = info.label || host;
+    var card = document.createElement("div");
+    card.className = "wc";
+    card.innerHTML = '<div class="wc-top"><span class="wc-ic" aria-hidden="true">🌐</span><b>' + escapeHtml(name) + '</b>' +
+      (blocked ? '<span class="wc-badge">미리보기 제한</span>' : '') + '</div>' +
+      '<div class="wc-url">' + escapeHtml(info.url) + '</div>' +
+      '<div class="wc-row">' +
+      '<button class="wc-btn pri" type="button" data-web-open="' + escapeHtml(info.url) + '">🌐 ' + escapeHtml(name) + ' 열기</button>' +
+      '<button class="wc-btn" type="button" data-web-ext="' + escapeHtml(info.url) + '">↗ 새 탭</button></div>';
+    body.appendChild(card);
+    return true;
+  }
+
+  /* 에이전트 도구 — 웹 브라우저 */
+  function runWeb(task) {
+    var a = task.args || {};
+    var info = { kind: task.kind || "open", url: a.url || "", query: a.query || "", label: a.label || "", engine: a.engine || wb.engine };
+    if (info.kind === "search" || (!info.url && info.query)) {
+      info.kind = "search";
+      info.url = wbSearchUrl(info.query, info.engine);
+      info.label = "검색: " + info.query;
+    }
+    if (!info.url) {
+      return { ok: false, line: "열 주소를 찾지 못했어요",
+        say: "어떤 사이트를 열까요? ‘네이버 열어 줘’, ‘github.com 열어 줘’처럼 말해 주세요." };
+    }
+    var host = wbNoWww(wbHost(info.url)) || info.url;
+    var blocked = wbHostBlocked(info.url);
+    chatWebCard(info);
+    S.pendingWeb = info;
+    var say;
+    if (info.kind === "search") {
+      say = "‘" + info.query + "’ 검색을 브라우저 새 탭에 준비했어요. " +
+        (blocked ? "검색 결과는 보안 정책 때문에 앱 안에서 안 보여서, 크롬 새 탭으로 바로 열기 버튼을 같이 띄웠습니다." : "바로 띄워 드릴게요.");
+    } else {
+      say = (info.label || host) + L.AGENT.josa(info.label || host, ["을", "를"]) + " 브라우저에 열었어요. " +
+        (blocked ? "이 사이트는 보안 정책상 앱 안 미리보기가 막혀 있어서 크롬 새 탭으로 열기 버튼을 함께 띄웠습니다." : "바로 띄워 드릴게요.");
+    }
+    return {
+      ok: true,
+      line: "🌐 " + (info.kind === "search" ? "검색 · " + info.query : (info.label || host)) + (blocked ? " · 미리보기 제한" : " · 미리보기 가능"),
+      say: say
+    };
   }
 
   /* ------------------------------- clock ---------------------------- */
@@ -8457,6 +9463,7 @@ var VOICE_PROFILES = {
     setInterval(syncTimerChip, 1000);
     bindInstall();
     bindV31();
+    bindWebSheet();
     registerSW();
     initWaves();
     tickClock();
@@ -8475,10 +9482,11 @@ var VOICE_PROFILES = {
       if (dot) { dot.className = "dot warn"; }
     }
 
-    /* PWA 바로가기(?panel=code)로 열면 코드 스튜디오부터 */
+    /* PWA 바로가기(?panel=code|web)로 열면 해당 도구부터 */
     try {
       var qs = (typeof location !== "undefined" && location.search) ? location.search : "";
       if (/[?&]panel=code/.test(qs)) { openCodeStudio(true); }
+      else if (/[?&]panel=web/.test(qs)) { wbOpenSheet(); }
     } catch (e) {}
 
     setPhase("idle");
